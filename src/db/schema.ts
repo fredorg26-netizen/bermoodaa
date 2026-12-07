@@ -1,0 +1,102 @@
+import {
+  boolean,
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const settings = pgTable("settings", {
+  key: varchar("key", { length: 100 }).primaryKey(),
+  value: text("value").notNull().default(""),
+});
+
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  icon: text("icon").notNull().default("✨"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const plans = pgTable("plans", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  price: text("price").notNull().default(""),
+  icon: text("icon").notNull().default("🟢"),
+  category: text("category").notNull().default("site"),
+  features: text("features").notNull().default(""),
+  note: text("note").notNull().default(""),
+  highlight: boolean("highlight").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
+  link: text("link").notNull().default(""),
+  category: text("category").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const faqs = pgTable("faqs", {
+  id: serial("id").primaryKey(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const sections = pgTable("sections", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  body: text("body").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
+  buttonText: text("button_text").notNull().default(""),
+  buttonUrl: text("button_url").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const stats = pgTable("stats", {
+  id: serial("id").primaryKey(),
+  label: text("label").notNull(),
+  value: integer("value").notNull().default(0),
+  suffix: text("suffix").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const links = pgTable("links", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  url: text("url").notNull().default(""),
+  icon: text("icon").notNull().default("🔗"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+});
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  contact: text("contact").notNull().default(""),
+  service: text("service").notNull().default(""),
+  message: text("message").notNull().default(""),
+  read: boolean("read").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const media = pgTable("media", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().default(""),
+  mime: text("mime").notNull(),
+  data: text("data").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
