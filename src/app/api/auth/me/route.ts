@@ -1,0 +1,1 @@
+import { NextResponse } from "next/server"; import { currentUser } from "@/lib/user-auth"; import { ensureReady } from "@/lib/server-db"; export const dynamic = "force-dynamic"; export async function GET() { await ensureReady(); return NextResponse.json({ user: await currentUser() }); }

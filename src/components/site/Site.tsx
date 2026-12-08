@@ -111,7 +111,7 @@ function Navbar({ s }: { s: Record<string, string> }) {
     ["قیمت‌ها", "#pricing"],
     ["نمونه‌کارها", "#portfolio"],
     ["سوالات", "#faq"],
-    ["تماس", "#contact"],
+    ["تماس", "#order"],
   ];
   return (
     <motion.header
@@ -242,7 +242,7 @@ function Hero({ s }: { s: Record<string, string> }) {
             {s.heroSubtitle}
           </motion.p>
           <motion.div variants={fadeUp} className="mt-9 flex flex-wrap gap-4">
-            <a href="#contact" className="btn-primary animate-pulse-glow px-8 py-3.5 text-base">
+            <a href="#order" className="btn-primary animate-pulse-glow px-8 py-3.5 text-base">
               {s.heroButton} ←
             </a>
             <a href="#pricing" className="btn-ghost px-8 py-3.5 text-base">
@@ -636,99 +636,6 @@ function Faq({ items }: { items: SiteData["faqs"] }) {
   );
 }
 
-function Contact({ s, plans }: { s: Record<string, string>; plans: SiteData["plans"] }) {
-  const [form, setForm] = useState({ name: "", contact: "", service: "", message: "" });
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [err, setErr] = useState("");
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setState("loading");
-    try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const j = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(j.error ?? "خطا در ارسال");
-      setState("done");
-      setForm({ name: "", contact: "", service: "", message: "" });
-    } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : "خطا");
-      setState("error");
-    }
-  }
-
-  return (
-    <section id="contact" className="relative px-5 py-20">
-      <div className="mx-auto max-w-5xl">
-        <SectionTitle kicker="ثبت سفارش" title="پروژه‌ات را همین الان شروع کن" sub="فرم زیر را پر کن تا با تو تماس بگیریم." />
-        <div className="grid gap-8 md:grid-cols-5">
-          <Reveal className="md:col-span-2">
-            <div className="glass h-full rounded-3xl p-7">
-              <h3 className="text-lg font-bold text-white">راه‌های ارتباطی</h3>
-              <div className="mt-5 space-y-4 text-sm">
-                <a href={safeHref(s.supportUrl)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 transition hover:bg-violet-500/20">
-                  <span className="text-2xl">📢</span>
-                  <span>
-                    <span className="block text-slate-400">کانال ایتا</span>
-                    <span className="font-semibold text-white" dir="ltr">{s.channelId}</span>
-                  </span>
-                </a>
-                <a href={safeHref(s.baleUrl || "https://ble.ir/BermudaWebsiteDevelopment")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 transition hover:bg-violet-500/20">
-                  <span className="text-2xl">💬</span><span><span className="block text-slate-400">کانال بله</span><span className="font-semibold text-white" dir="ltr">BermudaWebsiteDevelopment</span></span>
-                </a>
-                {s.phone && (
-                  <a href={`tel:${s.phone}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 transition hover:bg-violet-500/20">
-                    <span className="text-2xl">📞</span>
-                    <span>
-                      <span className="block text-slate-400">تماس</span>
-                      <span className="font-semibold text-white" dir="ltr">{s.phone}</span>
-                    </span>
-                  </a>
-                )}
-              </div>
-              <p className="mt-6 rounded-2xl bg-orange-500/10 p-4 text-xs leading-7 text-orange-300">
-                اگر سایت باز نشد یا تصاویر درست نمایش داده نشدند، لینک سایت را کپی کرده و در مرورگر خود باز کنید.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.1} className="md:col-span-3">
-            <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-7">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <input className="inp" placeholder="نام شما *" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                <input className="inp" placeholder="آیدی ایتا / شماره تماس *" required value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} />
-              </div>
-              <select className="inp" value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
-                <option value="">نوع سرویس درخواستی</option>
-                {plans.map((p) => (
-                  <option key={p.id} value={p.title}>
-                    {p.icon} {p.title} {p.price && `— ${p.price}`}
-                  </option>
-                ))}
-                <option value="سایر">سایر</option>
-              </select>
-              <textarea className="inp min-h-32" placeholder="توضیح پروژه..." value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-              <button disabled={state === "loading"} className="btn-primary w-full py-3.5 disabled:opacity-60">
-                {state === "loading" ? "در حال ارسال..." : "ارسال سفارش 🚀"}
-              </button>
-              <AnimatePresence>
-                {state === "done" && (
-                  <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-xl bg-green-500/15 p-3 text-center text-sm text-green-300">
-                    ✅ سفارش شما ثبت شد؛ به زودی با شما تماس می‌گیریم.
-                  </motion.p>
-                )}
-                {state === "error" && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-xl bg-red-500/15 p-3 text-center text-sm text-red-300">
-                    {err}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </form>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Footer({ s }: { s: Record<string, string> }) {
   return (
     <footer className="border-t border-white/10 px-5 py-10">
@@ -774,7 +681,6 @@ export function Site({ data }: { data: SiteData }) {
         <About s={s} links={data.links} />
         <Faq items={data.faqs} />
         <OrderForm plans={data.plans} />
-        <Contact s={s} plans={data.plans} />
       </main>
       <Footer s={s} />
       <ChatWidget />

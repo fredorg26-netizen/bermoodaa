@@ -121,3 +121,13 @@ export const supportMessages = pgTable("support_messages", {
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 60 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  recoveryHash: text("recovery_hash").notNull().unique(),
+  messengerId: text("messenger_id").notNull().default(""),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

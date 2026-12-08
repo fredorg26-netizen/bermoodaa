@@ -1,0 +1,1 @@
+import { NextResponse } from "next/server"; import { USER_COOKIE } from "@/lib/user-auth"; export async function POST() { const r = NextResponse.json({ ok: true }); r.cookies.set(USER_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 }); return r; }

@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { discounts, messages } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { ensureReady } from "@/lib/server-db";
+import { currentUser } from "@/lib/user-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +19,15 @@ export async function POST(req: Request) {
   recent.push(now);
   hits.set(ip, recent);
 
+  await ensureReady();
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "برای ثبت سفارش ابتدا وارد حساب کاربری شوید" }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  const name = String(body.name ?? "").trim().slice(0, 100);
-  const contact = String(body.contact ?? "").trim().slice(0, 150);
+  const name = user.username;
+  const contact = user.messengerId;
   const service = String(body.service ?? "").trim().slice(0, 150);
   const message = String(body.message ?? "").trim().slice(0, 3000);
   const discountCode = String(body.discountCode ?? "").trim().toUpperCase().slice(0, 60);
-  if (!name || !contact) {
-    return NextResponse.json({ error: "نام و راه ارتباطی الزامی است" }, { status: 400 });
-  }
-  await ensureReady();
   if (discountCode) {
     const [discount] = await db.select().from(discounts).where(and(eq(discounts.code, discountCode), eq(discounts.active, true))).limit(1);
     if (!discount || (discount.capacity > 0 && discount.used >= discount.capacity)) {

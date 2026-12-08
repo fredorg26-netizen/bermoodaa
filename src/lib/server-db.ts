@@ -32,6 +32,7 @@ const g = globalThis as typeof globalThis & { __bermoodaReady?: Promise<void> };
 
 async function init() {
   const stmts = [
+    `CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, username varchar(60) NOT NULL UNIQUE, password_hash text NOT NULL, recovery_hash text NOT NULL UNIQUE, messenger_id text NOT NULL DEFAULT '', created_at timestamp NOT NULL DEFAULT now())`,
     `CREATE TABLE IF NOT EXISTS settings (key varchar(100) PRIMARY KEY, value text NOT NULL DEFAULT '')`,
     `CREATE TABLE IF NOT EXISTS services (id serial PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', icon text NOT NULL DEFAULT '✨', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS plans (id serial PRIMARY KEY, title text NOT NULL, price text NOT NULL DEFAULT '', icon text NOT NULL DEFAULT '🟢', category text NOT NULL DEFAULT 'site', features text NOT NULL DEFAULT '', note text NOT NULL DEFAULT '', highlight boolean NOT NULL DEFAULT false, sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
@@ -56,6 +57,7 @@ async function init() {
     .returning();
   if (lock.length === 0) {
     // Upgrade existing installations without reseeding or duplicating user content.
+    await db.delete(faqs).where(eq(faqs.question, "اگر سایت باز نشد یا تصاویر درست نمایش داده نشدند چه کنم؟"));
     await db.delete(plans).where(eq(plans.title, "اپلیکیشن اندروید (APK)"));
     const existingPlans = await db.select({ title: plans.title }).from(plans);
     const titles = new Set(existingPlans.map(p => p.title));
@@ -105,7 +107,6 @@ async function init() {
   await db.insert(faqs).values([
     { question: "ساخت سایت چقدر زمان می‌برد؟", answer: "بسته به پلن انتخابی، معمولاً بین چند روز تا دو هفته. پلن مبتدی سریع‌ترین زمان تحویل را دارد.", sortOrder: 1 },
     { question: "آیا پنل مدیریت هم دارد؟", answer: "بله، در پلن‌های پیشرفته و حرفه‌ای پنل مدیریت و دیتابیس اختصاصی ارائه می‌شود.", sortOrder: 2 },
-    { question: "اگر سایت باز نشد یا تصاویر درست نمایش داده نشدند چه کنم؟", answer: "لینک سایت را کپی کرده و در مرورگر خود باز کنید.", sortOrder: 3 },
     { question: "چطور سفارش بدهم؟", answer: "از فرم ثبت سفارش همین صفحه استفاده کنید یا در کانال ایتا پیام دهید.", sortOrder: 4 },
   ]);
 
