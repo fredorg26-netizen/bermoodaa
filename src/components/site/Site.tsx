@@ -141,6 +141,7 @@ function Navbar({ s }: { s: Record<string, string> }) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <a href="/account" className="btn-primary px-5 py-2 text-sm">ورود / ثبت‌نام</a>
           <a href={safeHref(s.channelUrl)} target="_blank" rel="noopener noreferrer" className="btn-primary hidden px-5 py-2 text-sm sm:inline-block">
             ورود به کانال
           </a>
@@ -167,6 +168,7 @@ function Navbar({ s }: { s: Record<string, string> }) {
                   {t}
                 </a>
               ))}
+              <a href="/account" className="btn-primary mt-2 px-5 py-3 text-center">ورود / ثبت‌نام</a>
               <a href={safeHref(s.channelUrl)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-2 px-5 py-3 text-center">
                 ورود به کانال
               </a>
