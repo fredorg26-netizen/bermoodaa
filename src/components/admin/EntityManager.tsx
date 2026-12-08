@@ -10,7 +10,7 @@ type Row = Record<string, unknown> & { id: number };
 function defaults(cfg: EntityConfig): Record<string, unknown> {
   const d: Record<string, unknown> = {};
   for (const f of cfg.fields) {
-    if (f.type === "bool") d[f.name] = f.name === "visible";
+    if (f.type === "bool") d[f.name] = f.name === "visible" || f.name === "active";
     else if (f.type === "number") d[f.name] = 0;
     else if (f.type === "select") d[f.name] = f.options?.[0]?.value ?? "";
     else d[f.name] = "";
@@ -128,6 +128,11 @@ export function EntityManager({ cfg, onChanged }: { cfg: EntityConfig; onChanged
                     </div>
                     {cfg.subtitleField && (
                       <div className="mt-0.5 line-clamp-2 text-sm text-slate-400">{String(r[cfg.subtitleField] ?? "")}</div>
+                    )}
+                    {cfg.key === "discounts" && (
+                      <div className="mt-1 text-xs text-slate-500">
+                        ظرفیت: {Number(r.capacity) === 0 ? "نامحدود" : Number(r.capacity).toLocaleString("fa-IR")} · استفاده‌شده: {Number(r.used ?? 0).toLocaleString("fa-IR")} · {r.active ? "فعال" : "غیرفعال"}
+                      </div>
                     )}
                     {isMsg && (
                       <div className="mt-1 space-y-0.5 text-xs text-slate-500">

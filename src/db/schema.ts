@@ -100,3 +100,24 @@ export const media = pgTable("media", {
   data: text("data").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+
+export const discounts = pgTable("discounts", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 60 }).notNull().unique(),
+  percent: integer("percent").notNull().default(0),
+  capacity: integer("capacity").notNull().default(0),
+  used: integer("used").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const supportMessages = pgTable("support_messages", {
+  id: serial("id").primaryKey(),
+  conversationId: varchar("conversation_id", { length: 80 }).notNull(),
+  sender: varchar("sender", { length: 10 }).notNull(),
+  name: text("name").notNull().default("کاربر سایت"),
+  body: text("body").notNull(),
+  read: boolean("read").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

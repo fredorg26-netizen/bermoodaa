@@ -12,10 +12,12 @@ export function sanitize(cfg: EntityConfig, body: Record<string, unknown>, parti
     if (f.type === "number") {
       const n = Math.trunc(Number(raw));
       out[f.name] = Number.isFinite(n) ? n : 0;
+      if (cfg.key === "discounts" && f.name === "percent" && (n < 1 || n > 100)) throw new Error("درصد تخفیف باید بین ۱ تا ۱۰۰ باشد");
+      if (cfg.key === "discounts" && f.name === "capacity" && n < 0) throw new Error("ظرفیت نمی‌تواند منفی باشد");
     } else if (f.type === "bool") {
       out[f.name] = raw === true || raw === "true" || raw === 1;
     } else {
-      const s = String(raw ?? "").trim().slice(0, 10000);
+      const s = (cfg.key === "discounts" && f.name === "code" ? String(raw ?? "").trim().toUpperCase() : String(raw ?? "").trim()).slice(0, 10000);
       if (f.required && !s) throw new Error(`«${f.label}» الزامی است`);
       out[f.name] = s;
     }

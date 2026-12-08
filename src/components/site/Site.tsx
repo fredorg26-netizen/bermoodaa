@@ -14,6 +14,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteData } from "@/lib/server-db";
 import { safeHref } from "@/lib/href";
 import { Logo } from "./Logo";
+import { OrderForm } from "./OrderForm";
+import { ChatWidget } from "./ChatWidget";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
@@ -431,7 +433,7 @@ function Pricing({ plans, s }: { plans: SiteData["plans"]; s: Record<string, str
                       ))}
                   </ul>
                   {p.note && <p className="mt-4 rounded-xl bg-orange-500/10 p-3 text-xs leading-6 text-orange-300">✅ {p.note}</p>}
-                  <a href="#contact" className={`${p.highlight ? "btn-primary" : "btn-ghost"} mt-5 block py-2.5 text-center text-sm`}>
+                  <a href="#order" className={`${p.highlight ? "btn-primary" : "btn-ghost"} mt-5 block py-2.5 text-center text-sm`}>
                     سفارش این پلن
                   </a>
                 </div>
@@ -670,6 +672,9 @@ function Contact({ s, plans }: { s: Record<string, string>; plans: SiteData["pla
                     <span className="font-semibold text-white" dir="ltr">{s.channelId}</span>
                   </span>
                 </a>
+                <a href={safeHref(s.baleUrl || "https://ble.ir/BermudaWebsiteDevelopment")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 transition hover:bg-violet-500/20">
+                  <span className="text-2xl">💬</span><span><span className="block text-slate-400">کانال بله</span><span className="font-semibold text-white" dir="ltr">BermudaWebsiteDevelopment</span></span>
+                </a>
                 {s.phone && (
                   <a href={`tel:${s.phone}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 transition hover:bg-violet-500/20">
                     <span className="text-2xl">📞</span>
@@ -736,6 +741,9 @@ function Footer({ s }: { s: Record<string, string> }) {
         <a href={safeHref(s.channelUrl)} target="_blank" rel="noopener noreferrer" className="text-sm text-violet-300 hover:text-white" dir="ltr">
           {s.channelId}
         </a>
+        <a href={safeHref(s.baleUrl || "https://ble.ir/BermudaWebsiteDevelopment")} target="_blank" rel="noopener noreferrer" className="text-sm text-violet-300 hover:text-white" dir="ltr">
+          کانال بله
+        </a>
       </div>
     </footer>
   );
@@ -765,22 +773,11 @@ export function Site({ data }: { data: SiteData }) {
         <CustomSections items={data.sections} />
         <About s={s} links={data.links} />
         <Faq items={data.faqs} />
+        <OrderForm plans={data.plans} />
         <Contact s={s} plans={data.plans} />
       </main>
       <Footer s={s} />
-      <motion.a
-        href={safeHref(s.channelUrl)}
-        target="_blank"
-        rel="noopener noreferrer"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 1.5, type: "spring" }}
-        whileHover={{ scale: 1.1 }}
-        aria-label="کانال"
-        className="animate-pulse-glow fixed bottom-5 left-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-orange-500 to-red-500 text-2xl shadow-xl"
-      >
-        💬
-      </motion.a>
+      <ChatWidget />
     </div>
   );
 }

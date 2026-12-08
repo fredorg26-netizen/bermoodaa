@@ -149,6 +149,20 @@ export const entities: EntityConfig[] = [
     ],
   },
   {
+    key: "discounts",
+    label: "کدهای تخفیف",
+    singular: "کد تخفیف",
+    icon: "🎟️",
+    titleField: "code",
+    subtitleField: "percent",
+    fields: [
+      { name: "code", label: "کد تخفیف", type: "text", required: true, placeholder: "WELCOME20" },
+      { name: "percent", label: "درصد تخفیف", type: "number", required: true },
+      { name: "capacity", label: "ظرفیت کل (۰ = نامحدود)", type: "number", required: true },
+      { name: "active", label: "فعال", type: "bool" },
+    ],
+  },
+  {
     key: "messages",
     label: "پیام‌ها و سفارش‌ها",
     singular: "پیام",
@@ -200,6 +214,7 @@ export const settingGroups: { title: string; fields: Field[] }[] = [
       { name: "aboutTitle", label: "عنوان درباره ما", type: "text" },
       { name: "aboutText", label: "متن درباره ما", type: "textarea" },
       { name: "channelUrl", label: "لینک کانال ایتا", type: "text" },
+      { name: "baleUrl", label: "لینک کانال بله", type: "text" },
       { name: "channelId", label: "آیدی کانال", type: "text" },
       { name: "supportUrl", label: "لینک پشتیبانی / سفارش", type: "text" },
       { name: "phone", label: "شماره تماس", type: "text" },
@@ -226,6 +241,7 @@ export const defaultSettings: Record<string, string> = {
   aboutText:
     "ما یک مجموعه تخصصی در زمینه طراحی و ساخت وب‌سایت و اپلیکیشن هستیم. نمونه‌کارهای ما را در کانال ایتا ببینید و برای سفارش پروژه خودتان با ما در ارتباط باشید.",
   channelUrl: "https://eitaa.com/sakhtsaytbrmoda",
+  baleUrl: "https://ble.ir/BermudaWebsiteDevelopment",
   channelId: "@sakhtsaytbrmoda",
   supportUrl: "https://eitaa.com/sakhtsaytbrmoda",
   phone: "",

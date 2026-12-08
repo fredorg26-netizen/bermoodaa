@@ -10,6 +10,7 @@ import {
   services,
   settings,
   stats,
+  discounts,
 } from "@/db/schema";
 import { defaultSettings } from "./entities";
 
@@ -22,6 +23,7 @@ export const tableMap = {
   faqs,
   links,
   messages,
+  discounts,
 } as const;
 
 export type EntityKey = keyof typeof tableMap;
@@ -39,6 +41,9 @@ async function init() {
     `CREATE TABLE IF NOT EXISTS stats (id serial PRIMARY KEY, label text NOT NULL, value integer NOT NULL DEFAULT 0, suffix text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS links (id serial PRIMARY KEY, title text NOT NULL, url text NOT NULL DEFAULT '', icon text NOT NULL DEFAULT '🔗', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS messages (id serial PRIMARY KEY, name text NOT NULL, contact text NOT NULL DEFAULT '', service text NOT NULL DEFAULT '', message text NOT NULL DEFAULT '', read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
+    `CREATE TABLE IF NOT EXISTS discounts (id serial PRIMARY KEY, code varchar(60) NOT NULL UNIQUE, percent integer NOT NULL DEFAULT 0, capacity integer NOT NULL DEFAULT 0, used integer NOT NULL DEFAULT 0, active boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now())`,
+    `CREATE TABLE IF NOT EXISTS support_messages (id serial PRIMARY KEY, conversation_id varchar(80) NOT NULL, sender varchar(10) NOT NULL, name text NOT NULL DEFAULT 'کاربر سایت', body text NOT NULL, read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
+    `CREATE INDEX IF NOT EXISTS support_messages_conversation_idx ON support_messages(conversation_id, id)`,
     `CREATE TABLE IF NOT EXISTS media (id serial PRIMARY KEY, name text NOT NULL DEFAULT '', mime text NOT NULL, data text NOT NULL, created_at timestamp NOT NULL DEFAULT now())`,
   ];
   for (const s of stmts) await db.execute(sql.raw(s));
@@ -49,7 +54,22 @@ async function init() {
     .values({ key: "__seeded", value: "1" })
     .onConflictDoNothing()
     .returning();
-  if (lock.length === 0) return;
+  if (lock.length === 0) {
+    // Upgrade existing installations without reseeding or duplicating user content.
+    await db.delete(plans).where(eq(plans.title, "اپلیکیشن اندروید (APK)"));
+    const existingPlans = await db.select({ title: plans.title }).from(plans);
+    const titles = new Set(existingPlans.map(p => p.title));
+    const appTiers = [
+      { title: "برنامه ساده و مبتدی", price: "۳,۰۰۰,۰۰۰ تومان", icon: "🟢", category: "app", features: "ساخت برنامه اندروید ساده\\nخروجی APK آماده نصب", note: "۵۰٪ تخفیف برای ۲ نفر اول (ظرفیت باقیمانده ۱/۱)", sortOrder: 5 },
+      { title: "برنامه معمولی", price: "۶,۰۰۰,۰۰۰ تومان", icon: "🔵", category: "app", features: "طراحی و امکانات معمولی\\nخروجی APK آماده نصب", sortOrder: 6 },
+      { title: "برنامه پیشرفته", price: "۹,۰۰۰,۰۰۰ تومان", icon: "🟣", category: "app", features: "امکانات پیشرفته و طراحی اختصاصی\\nاتصال به سرویس‌ها", sortOrder: 7 },
+      { title: "برنامه حرفه‌ای", price: "۱۱,۰۰۰,۰۰۰ تومان", icon: "👑", category: "app", features: "توسعه حرفه‌ای و اختصاصی\\nامکانات کامل و پشتیبانی", sortOrder: 8 },
+    ];
+    for (const tier of appTiers) if (!titles.has(tier.title)) await db.insert(plans).values(tier);
+    const bale = await db.select({ id: links.id }).from(links).where(eq(links.url, "https://ble.ir/BermudaWebsiteDevelopment")).limit(1);
+    if (!bale.length) await db.insert(links).values({ title: "کانال بله", url: "https://ble.ir/BermudaWebsiteDevelopment", icon: "💬", sortOrder: 2 });
+    return;
+  }
 
   await db.insert(services).values([
     { title: "ساخت سایت (مینی‌اپ)", description: "سایت‌های ریسپانسیو و مدرن برای کسب‌وکار، فروشگاه، رستوران و شخصی؛ سازگار با موبایل و مینی‌اپ پیام‌رسان‌ها.", icon: "🌐", sortOrder: 1 },
@@ -91,6 +111,7 @@ async function init() {
 
   await db.insert(links).values([
     { title: "کانال ایتا", url: "https://eitaa.com/sakhtsaytbrmoda", icon: "📢", sortOrder: 1 },
+    { title: "کانال بله", url: "https://ble.ir/BermudaWebsiteDevelopment", icon: "💬", sortOrder: 2 },
   ]);
 }
 
@@ -133,6 +154,7 @@ export async function listEntity(key: EntityKey) {
   await ensureReady();
   const t = tableMap[key];
   if (key === "messages") return db.select().from(messages).orderBy(desc(messages.createdAt));
+  if (key === "discounts") return db.select().from(discounts).orderBy(desc(discounts.createdAt));
   const tt = t as typeof services;
   return db.select().from(tt).orderBy(asc(tt.sortOrder), asc(tt.id));
 }

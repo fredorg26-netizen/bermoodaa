@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { messages } from "@/db/schema";
+import { discounts, messages } from "@/db/schema";
+import { and, eq, sql } from "drizzle-orm";
 import { ensureReady } from "@/lib/server-db";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +23,21 @@ export async function POST(req: Request) {
   const contact = String(body.contact ?? "").trim().slice(0, 150);
   const service = String(body.service ?? "").trim().slice(0, 150);
   const message = String(body.message ?? "").trim().slice(0, 3000);
+  const discountCode = String(body.discountCode ?? "").trim().toUpperCase().slice(0, 60);
   if (!name || !contact) {
     return NextResponse.json({ error: "نام و راه ارتباطی الزامی است" }, { status: 400 });
   }
   await ensureReady();
-  await db.insert(messages).values({ name, contact, service, message });
+  if (discountCode) {
+    const [discount] = await db.select().from(discounts).where(and(eq(discounts.code, discountCode), eq(discounts.active, true))).limit(1);
+    if (!discount || (discount.capacity > 0 && discount.used >= discount.capacity)) {
+      return NextResponse.json({ error: "کد تخفیف معتبر نیست یا ظرفیت آن تکمیل شده است" }, { status: 400 });
+    }
+    const redeemed = await db.update(discounts).set({ used: sql<number>`${discounts.used} + 1` })
+      .where(and(eq(discounts.id, discount.id), eq(discounts.active, true), sql`(${discounts.capacity} = 0 OR ${discounts.used} < ${discounts.capacity})`))
+      .returning({ id: discounts.id });
+    if (!redeemed.length) return NextResponse.json({ error: "ظرفیت این کد تخفیف تکمیل شده است" }, { status: 400 });
+  }
+  await db.insert(messages).values({ name, contact, service, message: discountCode ? `${message} | کد تخفیف: ${discountCode}` : message });
   return NextResponse.json({ ok: true });
 }

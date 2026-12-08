@@ -7,6 +7,7 @@ import { Logo } from "@/components/site/Logo";
 import { entities } from "@/lib/entities";
 import { EntityManager } from "./EntityManager";
 import { SettingsEditor } from "./SettingsEditor";
+import { SupportInbox } from "./SupportInbox";
 
 type Tab = "home" | "settings" | string;
 
@@ -46,6 +47,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
   const items: { key: string; label: string; icon: string; badge?: number }[] = [
     { key: "home", label: "داشبورد", icon: "🏠" },
     { key: "settings", label: "تنظیمات سایت", icon: "⚙️" },
+    { key: "support", label: "چت پشتیبانی", icon: "💬" },
     ...entities.map((e) => ({ key: e.key, label: e.label, icon: e.icon, badge: e.key === "messages" ? unread : undefined })),
   ];
 
@@ -142,6 +144,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
                 </div>
               )}
               {tab === "settings" && <SettingsEditor />}
+              {tab === "support" && <SupportInbox />}
               {current && <EntityManager key={current.key} cfg={current} onChanged={refreshCounts} />}
             </motion.div>
           </AnimatePresence>

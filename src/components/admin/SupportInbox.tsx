@@ -1,0 +1,15 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+type Conversation={conversationId:string;name:string;lastMessage:string;createdAt:string;unread:number};
+type Msg={id:number;sender:string;body:string;createdAt:string};
+export function SupportInbox(){
+ const [items,setItems]=useState<Conversation[]>([]),[active,setActive]=useState(""),[messages,setMessages]=useState<Msg[]>([]),[reply,setReply]=useState(""),[busy,setBusy]=useState(false);
+ const load=useCallback(async()=>{const r=await fetch("/api/admin/support",{cache:"no-store"});if(r.ok){const j=await r.json();setItems(j.conversations||[])}},[]);
+ const loadChat=useCallback(async(id:string)=>{const r=await fetch(`/api/admin/support/${encodeURIComponent(id)}`,{cache:"no-store"});if(r.ok){const j=await r.json();setMessages(j.messages||[])}},[]);
+ useEffect(()=>{load();const t=setInterval(()=>{load();if(active)loadChat(active)},5000);return()=>clearInterval(t)},[load,loadChat,active]);
+ async function send(e:FormEvent){e.preventDefault();if(!active||!reply.trim())return;setBusy(true);const r=await fetch("/api/admin/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId:active,message:reply})});setBusy(false);if(r.ok){setReply("");loadChat(active);load()}}
+ return <div><h2 className="mb-6 text-2xl font-extrabold text-white">💬 گفت‌وگوهای پشتیبانی</h2><div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+  <div className="glass max-h-[70vh] space-y-2 overflow-y-auto rounded-2xl p-3">{items.length===0&&<p className="p-5 text-center text-slate-400">هنوز گفت‌وگویی ثبت نشده است.</p>}{items.map(c=><button key={c.conversationId} onClick={()=>{setActive(c.conversationId);loadChat(c.conversationId)}} className={`w-full rounded-xl p-3 text-right ${active===c.conversationId?"bg-violet-600/30":"bg-white/5 hover:bg-white/10"}`}><b className="block text-sm text-white">{c.name||"کاربر سایت"} {c.unread>0&&<span className="mr-1 rounded-full bg-orange-500 px-2 py-0.5 text-[10px]">{c.unread} جدید</span>}</b><span className="mt-1 block truncate text-xs text-slate-400">{c.lastMessage}</span><span className="mt-1 block text-[10px] text-slate-500">{new Date(c.createdAt).toLocaleString("fa-IR")}</span></button>)}</div>
+  <div className="glass flex min-h-[420px] flex-col rounded-2xl p-4">{!active?<p className="m-auto text-slate-400">یک گفت‌وگو را انتخاب کنید.</p>:<><div className="flex-1 space-y-3 overflow-y-auto pb-4">{messages.map(m=><div key={m.id} className={`max-w-[85%] rounded-2xl p-3 text-sm leading-6 ${m.sender==="admin"?"mr-auto bg-violet-600/30 text-violet-100":"ml-auto bg-white/10 text-white"}`}><p>{m.body}</p><time className="mt-1 block text-[10px] opacity-50">{new Date(m.createdAt).toLocaleString("fa-IR")}</time></div>)}</div><form onSubmit={send} className="flex gap-2 border-t border-white/10 pt-3"><input className="inp min-w-0 flex-1" placeholder="پاسخ به کاربر..." value={reply} onChange={e=>setReply(e.target.value)}/><button disabled={busy||!reply.trim()} className="btn-primary px-5">ارسال پاسخ</button></form></>}</div>
+ </div></div>
+}
