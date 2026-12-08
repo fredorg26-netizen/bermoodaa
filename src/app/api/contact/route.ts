@@ -28,6 +28,8 @@ export async function POST(req: Request) {
   const service = String(body.service ?? "").trim().slice(0, 150);
   const message = String(body.message ?? "").trim().slice(0, 3000);
   const discountCode = String(body.discountCode ?? "").trim().toUpperCase().slice(0, 60);
+  if (!service) return NextResponse.json({ error: "لطفاً پلن یا خدمت موردنظر را انتخاب کنید" }, { status: 400 });
+  if (!message) return NextResponse.json({ error: "توضیحات سفارش الزامی است" }, { status: 400 });
   if (discountCode) {
     const [discount] = await db.select().from(discounts).where(and(eq(discounts.code, discountCode), eq(discounts.active, true))).limit(1);
     if (!discount || (discount.capacity > 0 && discount.used >= discount.capacity)) {
