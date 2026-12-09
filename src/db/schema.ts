@@ -42,10 +42,19 @@ export const projects = pgTable("projects", {
   imageUrl: text("image_url").notNull().default(""),
   link: text("link").notNull().default(""),
   fileUrl: text("file_url").notNull().default(""),
-  fileLabel: text("file_label").notNull().default(""),
   category: text("category").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
   visible: boolean("visible").notNull().default(true),
+});
+
+export const publicChatMessages = pgTable("public_chat_messages", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  username: text("username").notNull(),
+  body: text("body").notNull(),
+  replyToId: integer("reply_to_id"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const faqs = pgTable("faqs", {

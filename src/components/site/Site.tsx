@@ -16,7 +16,7 @@ import { safeHref } from "@/lib/href";
 import { Logo } from "./Logo";
 import { OrderForm } from "./OrderForm";
 import { ChatWidget } from "./ChatWidget";
-import { splitFeatures } from "@/lib/plan-features";
+import { PublicChatWidget } from "./PublicChatWidget";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
@@ -443,7 +443,9 @@ function Pricing({ plans, s }: { plans: SiteData["plans"]; s: Record<string, str
                   <h3 className="mt-3 text-base font-bold text-white">{p.title}</h3>
                   <div className="mt-3 text-2xl font-black text-gradient">{p.price}</div>
                   <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-300">
-                    {splitFeatures(p.features)
+                    {p.features
+                      .split("\n")
+                      .filter(Boolean)
                       .map((f, k) => (
                         <li key={k} className="flex gap-2">
                           <span className="text-green-400">✓</span>
@@ -455,8 +457,7 @@ function Pricing({ plans, s }: { plans: SiteData["plans"]; s: Record<string, str
                   <a
                     href="#order"
                     onClick={() => {
-                      try { sessionStorage.setItem("bermooda-selected-plan", String(p.id)); } catch { /* storage unavailable */ }
-                      window.dispatchEvent(new CustomEvent("select-plan", { detail: p.id }));
+                      window.dispatchEvent(new CustomEvent("select-plan", { detail: { title: p.title, category: p.category } }));
                     }}
                     className={`${p.highlight ? "btn-primary" : "btn-ghost"} mt-5 block py-2.5 text-center text-sm`}
                   >
@@ -518,50 +519,59 @@ function Portfolio({ items, channel }: { items: SiteData["projects"]; channel: s
   return (
     <section id="portfolio" className="px-5 py-20">
       <div className="mx-auto max-w-6xl">
-        <SectionTitle kicker="نمونه‌کارها" title="بعضی از پروژه‌های ما" sub="چند نمونه از پروژه‌هایی که ساخته‌ایم؛ برای دیدن نمونه‌کارهای بیشتر به کانال ایتا سر بزن." />
+        <SectionTitle kicker="نمونه‌کارها" title="بعضی از پروژه‌های ما" sub="برای دیدن نمونه‌کارهای بیشتر به کانال ایتا سر بزن." />
         <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((p, i) => {
-            const fileHref = p.fileUrl ? safeHref(p.fileUrl) : "";
-            const cover = (
-              <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${grads[i % grads.length]}`}>
-                {p.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.imageUrl} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+            const cls = "group glass overflow-hidden rounded-3xl transition hover:border-violet-400/50 hover:shadow-[0_20px_60px_-20px_rgba(139,92,246,0.6)]";
+            return (
+              <motion.div key={p.id} variants={fadeUp} whileHover={{ y: -8 }} className={cls}>
+                {p.link ? (
+                  <a href={safeHref(p.link)} target="_blank" rel="noopener noreferrer" className="block">
+                    <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${grads[i % grads.length]}`}>
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.imageUrl} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                      ) : (
+                        <div className="grid h-full place-items-center text-7xl opacity-80 transition duration-500 group-hover:scale-125 group-hover:rotate-6">
+                          {["🍽️", "🔥", "🎮", "🛒"][i % 4]}
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 transition group-hover:opacity-100" />
+                      {p.category && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs backdrop-blur">{p.category}</span>}
+                    </div>
+                  </a>
                 ) : (
-                  <div className="grid h-full place-items-center text-7xl opacity-80 transition duration-500 group-hover:scale-125 group-hover:rotate-6">
-                    {["🍽️", "🔥", "🎮", "🛒"][i % 4]}
+                  <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${grads[i % grads.length]}`}>
+                    {p.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.imageUrl} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                    ) : (
+                      <div className="grid h-full place-items-center text-7xl opacity-80 transition duration-500 group-hover:scale-125 group-hover:rotate-6">
+                        {["🍽️", "🔥", "🎮", "🛒"][i % 4]}
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 transition group-hover:opacity-100" />
+                    {p.category && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs backdrop-blur">{p.category}</span>}
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 transition group-hover:opacity-100" />
-                {p.category && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs backdrop-blur">{p.category}</span>}
-              </div>
-            );
-            return (
-              <motion.div key={p.id} variants={fadeUp} whileHover={{ y: -8 }}>
-                <div className="group glass flex h-full flex-col overflow-hidden rounded-3xl transition hover:border-violet-400/50 hover:shadow-[0_20px_60px_-20px_rgba(139,92,246,0.6)]">
-                  {p.link ? (
-                    <a href={safeHref(p.link)} target="_blank" rel="noopener noreferrer" aria-label={p.title}>
-                      {cover}
-                    </a>
-                  ) : (
-                    cover
-                  )}
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-bold text-white">{p.title}</h3>
-                    {p.description && <p className="mt-1 text-sm leading-7 text-slate-400">{p.description}</p>}
-                    {(p.link || fileHref) && (
-                      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                        {p.link && (
-                          <a href={safeHref(p.link)} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-sm">
-                            مشاهده پروژه ↗
-                          </a>
-                        )}
-                        {fileHref && (
-                          <a href={fileHref} download className="btn-ghost px-4 py-2 text-sm">
-                            📎 {p.fileLabel || "دانلود فایل"}
-                          </a>
-                        )}
-                      </div>
+                <div className="p-5">
+                  <h3 className="font-bold text-white">{p.title}</h3>
+                  <p className="mt-1 text-sm leading-7 text-slate-400">{p.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    {p.link && (
+                      <a href={safeHref(p.link)} target="_blank" rel="noopener noreferrer" className="inline-block text-sm text-violet-300 hover:text-violet-200">
+                        مشاهده پروژه ↗
+                      </a>
+                    )}
+                    {p.fileUrl && (
+                      <a
+                        href={p.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-xs text-violet-200 hover:bg-violet-500/20"
+                      >
+                        📎 دانلود فایل
+                      </a>
                     )}
                   </div>
                 </div>
@@ -729,6 +739,7 @@ export function Site({ data }: { data: SiteData }) {
       </main>
       <Footer s={s} />
       <ChatWidget />
+      <PublicChatWidget />
     </div>
   );
 }

@@ -14,16 +14,15 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const row = rows[0];
   if (!row) return new Response("Not found", { status: 404 });
   const buf = Buffer.from(row.data, "base64");
+  const isImage = row.mime.startsWith("image/");
   const headers: Record<string, string> = {
-    "Content-Type": row.mime,
+    "Content-Type": row.mime || "application/octet-stream",
     "Cache-Control": "public, max-age=31536000, immutable",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
-    "X-Content-Type-Options": "nosniff",
   };
-  // Everything that is not an image is a downloadable file.
-  if (!row.mime.startsWith("image/")) {
-    const safe = (row.name || `file-${row.id}`).replace(/[\r\n"]/g, "_");
-    headers["Content-Disposition"] = `attachment; filename*=UTF-8''${encodeURIComponent(safe)}`;
+  if (!isImage) {
+    const name = (row.name || `file-${row.id}`).replace(/[^\w.\u0600-\u06FF-]+/g, "_");
+    headers["Content-Disposition"] = `attachment; filename="${name}"`;
   }
   return new Response(buf, { headers });
 }

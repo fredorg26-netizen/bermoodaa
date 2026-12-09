@@ -9,6 +9,7 @@ import { EntityManager } from "./EntityManager";
 import { SettingsEditor } from "./SettingsEditor";
 import { SupportInbox } from "./SupportInbox";
 import { UsersManager } from "./UsersManager";
+import { PublicChatManager } from "./PublicChatManager";
 
 type Tab = "home" | "settings" | string;
 
@@ -50,7 +51,8 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
     { key: "home", label: "داشبورد", icon: "🏠" },
     { key: "settings", label: "تنظیمات سایت", icon: "⚙️" },
     { key: "support", label: "چت پشتیبانی", icon: "💬" },
-    { key: "users", label: "کاربران ثبت‌نام‌شده", icon: "👥" },
+    { key: "public-chat", label: "چت عمومی", icon: "👥" },
+    { key: "users", label: "کاربران ثبت‌نام‌شده", icon: "👤" },
     ...entities.map((e) => ({ key: e.key, label: e.label, icon: e.icon, badge: e.key === "messages" ? unread : undefined })),
   ];
 
@@ -149,6 +151,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
               )}
               {tab === "settings" && <SettingsEditor />}
               {tab === "support" && <SupportInbox key={supportTarget} initialConversation={supportTarget} />}
+              {tab === "public-chat" && <PublicChatManager />}
               {tab === "users" && <UsersManager onMessage={(id) => { setSupportTarget(id); setTab("support"); }} />}
               {current && <EntityManager key={current.key} cfg={current} onChanged={refreshCounts} />}
             </motion.div>

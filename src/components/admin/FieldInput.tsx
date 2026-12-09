@@ -1,8 +1,8 @@
 "use client";
 
 import type { Field } from "@/lib/entities";
-import { ImageField } from "./ImageField";
 import { FileField } from "./FileField";
+import { ImageField } from "./ImageField";
 
 function toLocalInput(v: unknown) {
   if (!v) return "";
