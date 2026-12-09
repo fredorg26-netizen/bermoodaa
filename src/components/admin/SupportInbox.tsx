@@ -141,7 +141,7 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
                   </div>
                 )}
                 <div className="flex items-end gap-2">
-                  <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
+                  <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={pickImage} />
                   <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} title="ارسال عکس" aria-label="ارسال عکس" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-xl hover:bg-white/10">📎</button>
                   <textarea rows={3} className="inp min-h-24 min-w-0 flex-1 resize-y whitespace-pre-wrap break-words leading-6" placeholder="پاسخ به کاربر..." value={reply} onChange={(e) => setReply(e.target.value)} />
                   <button disabled={busy || (!reply.trim() && !image)} className="btn-primary h-11 shrink-0 px-5">ارسال</button>

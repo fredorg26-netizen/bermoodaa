@@ -20,6 +20,7 @@ export function ChatWidget() {
   const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { const on = () => setOpen(true); window.addEventListener("open-support-chat", on); return () => window.removeEventListener("open-support-chat", on); }, []);
   useEffect(() => { const n = Number(localStorage.getItem(READ_KEY) || 0); setLastSeen(Number.isFinite(n) ? n : 0); }, []);
   useEffect(() => {
     let active = true;
@@ -146,7 +147,7 @@ export function ChatWidget() {
                   </div>
                 )}
                 <div className="flex items-end gap-2">
-                  <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
+                  <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={pickImage} />
                   <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="ارسال عکس" title="ارسال عکس" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-xl hover:bg-white/10">📎</button>
                   <textarea rows={5} wrap="soft" className="inp min-h-36 min-w-0 flex-1 resize-y whitespace-pre-wrap break-words text-sm leading-7" placeholder="پیام خود را اینجا بنویسید..." value={value} onChange={(e) => setValue(e.target.value)} />
                   <button disabled={busy || (!value.trim() && !image)} className="btn-primary h-11 shrink-0 px-4">ارسال</button>

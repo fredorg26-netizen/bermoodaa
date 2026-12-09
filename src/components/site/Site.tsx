@@ -651,6 +651,12 @@ function Faq({ items }: { items: SiteData["faqs"] }) {
             </Reveal>
           ))}
         </div>
+        <Reveal>
+          <div className="glass mt-8 rounded-2xl p-6 text-center">
+            <p className="leading-8 text-slate-300">اگر جواب سوال خود را پیدا نکردید، به پشتیبانی پیام دهید.</p>
+            <button type="button" onClick={() => window.dispatchEvent(new Event("open-support-chat"))} className="btn-primary mt-4 px-6 py-3">💬 چت با پشتیبانی</button>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
