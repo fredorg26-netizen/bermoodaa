@@ -14,28 +14,6 @@ type ChatMessage = {
   updatedAt: string;
 };
 
-function avatarColor(name: string) {
-  const colors = [
-    "from-cyan-500 to-blue-600",
-    "from-violet-500 to-fuchsia-600",
-    "from-emerald-500 to-teal-600",
-    "from-orange-500 to-rose-600",
-    "from-sky-500 to-indigo-600",
-    "from-pink-500 to-purple-600",
-  ];
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h + name.charCodeAt(i) * (i + 1)) % colors.length;
-  return colors[h];
-}
-
-function formatTime(iso: string) {
-  try {
-    return new Date(iso).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
 export function PublicChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -49,7 +27,6 @@ export function PublicChatWidget() {
   const [editValue, setEditValue] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -161,228 +138,134 @@ export function PublicChatWidget() {
   }
 
   return (
-    <>
-      {/* پنل چت — جدا از دکمه تا روی موبایل از لبه خارج نشود */}
+    <div className="fixed bottom-5 left-[5.5rem] z-50">
       {open && (
-        <div className="fixed inset-x-2 bottom-[5.5rem] z-50 flex max-h-[min(78vh,640px)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0e1621] shadow-2xl shadow-black/60 sm:inset-x-auto sm:bottom-24 sm:left-5 sm:w-[min(94vw,380px)]">
-          {/* هدر شبیه تلگرام */}
-          <div className="flex items-center gap-3 border-b border-white/5 bg-[#17212b] px-3 py-2.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 text-lg text-white">
-              👥
+        <div className="absolute bottom-16 left-0 mb-0 flex h-[min(76vh,620px)] w-[min(calc(100vw-1.5rem),400px)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#0d0b1a] shadow-2xl shadow-black/50 max-sm:left-[-4.25rem]">
+          <div className="flex items-center justify-between bg-gradient-to-l from-cyan-700 to-blue-700 p-4">
+            <div>
+              <b className="text-white">چت عمومی کاربران</b>
+              <p className="text-xs text-cyan-100">گفت‌وگو با سایر کاربران ثبت‌نام‌شده</p>
             </div>
-            <div className="min-w-0 flex-1">
-              <b className="block truncate text-sm text-white">چت عمومی</b>
-              <p className="truncate text-[11px] text-slate-400">
-                {loggedIn && messages.length
-                  ? `${messages.length.toLocaleString("fa-IR")} پیام`
-                  : "گفت‌وگو با کاربران سایت"}
-              </p>
-            </div>
-            <button
-              onClick={() => setOpen(false)}
-              className="grid h-9 w-9 place-items-center rounded-full text-slate-300 hover:bg-white/10"
-              aria-label="بستن"
-            >
+            <button onClick={() => setOpen(false)} className="text-xl text-white" aria-label="بستن">
               ×
             </button>
           </div>
-
           {!authChecked ? (
-            <div className="grid flex-1 place-items-center p-6 text-sm text-slate-400">در حال بررسی حساب کاربری...</div>
+            <div className="grid flex-1 place-items-center p-6 text-sm text-slate-300">در حال بررسی حساب کاربری...</div>
           ) : !loggedIn ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-cyan-500/15 text-3xl">🔒</div>
-              <p className="leading-7 text-slate-300">برای شرکت در چت عمومی ابتدا وارد حساب کاربری شوید.</p>
+              <p className="leading-7 text-slate-200">برای شرکت در چت عمومی ابتدا وارد حساب کاربری شوید یا ثبت‌نام کنید.</p>
               <a href="/account" className="btn-primary px-6 py-3">
                 ورود / ثبت‌نام
               </a>
             </div>
           ) : (
             <>
-              {/* لیست پیام‌ها */}
-              <div
-                ref={listRef}
-                className="flex-1 space-y-1 overflow-y-auto bg-[#0e1621] px-2 py-3"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(ellipse at top, rgba(34,211,238,0.04), transparent 55%), radial-gradient(ellipse at bottom, rgba(59,130,246,0.03), transparent 50%)",
-                }}
-              >
+              <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {messages.length === 0 && (
-                  <div className="mx-auto max-w-[85%] rounded-2xl bg-[#182533] px-4 py-3 text-center text-xs leading-6 text-slate-400">
-                    هنوز پیامی نیست. اولین نفر باشید و گفت‌وگو را شروع کنید!
-                  </div>
+                  <p className="py-8 text-center text-sm text-slate-400">هنوز پیامی در چت عمومی نیست. اولین نفر باشید!</p>
                 )}
-                {messages.map((m, idx) => {
+                {messages.map((m) => {
                   const mine = me && m.userId === me.id;
-                  const prev = messages[idx - 1];
-                  const showAvatar = !mine && (!prev || prev.userId !== m.userId);
-                  const showName = !mine && showAvatar;
                   return (
                     <div
                       key={m.id}
-                      className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : "flex-row"} ${
-                        showAvatar ? "mt-2" : "mt-0.5"
+                      className={`max-w-[92%] rounded-2xl p-3 text-sm leading-6 text-white ${
+                        mine ? "mr-auto bg-cyan-700" : "ml-auto border border-white/15 bg-white/5"
                       }`}
                     >
-                      {/* آواتار */}
-                      {!mine && (
-                        <div className="mb-0.5 w-8 shrink-0">
-                          {showAvatar ? (
-                            <div
-                              className={`grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br text-xs font-bold text-white ${avatarColor(
-                                m.username,
-                              )}`}
-                              title={m.username}
-                            >
-                              {m.username.trim().charAt(0).toUpperCase() || "?"}
-                            </div>
-                          ) : null}
+                      {!mine && <p className="mb-1 text-[11px] font-semibold text-cyan-200">@{m.username}</p>}
+                      {m.replyTo && (
+                        <div className="mb-2 rounded-xl border border-white/15 bg-black/25 px-2 py-1.5 text-[11px] text-slate-300">
+                          <span className="text-cyan-200">پاسخ به @{m.replyTo.username}: </span>
+                          {m.replyTo.body.slice(0, 80)}
+                          {m.replyTo.body.length > 80 ? "…" : ""}
                         </div>
                       )}
-
-                      <div
-                        className={`group relative max-w-[78%] rounded-2xl px-3 py-1.5 text-sm leading-6 text-white shadow-sm ${
-                          mine
-                            ? "rounded-bl-2xl rounded-br-md bg-[#2b5278]"
-                            : "rounded-bl-md rounded-br-2xl bg-[#182533]"
-                        }`}
-                      >
-                        {showName && (
-                          <p className={`mb-0.5 text-[12px] font-semibold ${mine ? "text-cyan-200" : "text-cyan-300"}`}>
-                            {m.username}
-                          </p>
-                        )}
-
-                        {m.replyTo && (
-                          <div
-                            className={`mb-1.5 border-r-2 pr-2 text-[11px] leading-5 ${
-                              mine ? "border-cyan-300/70 bg-black/15" : "border-cyan-400/60 bg-black/20"
-                            } rounded-md px-2 py-1`}
-                          >
-                            <span className="font-semibold text-cyan-300">@{m.replyTo.username}</span>
-                            <p className="truncate text-slate-300">
-                              {m.replyTo.body.slice(0, 90)}
-                              {m.replyTo.body.length > 90 ? "…" : ""}
-                            </p>
+                      {editing === m.id ? (
+                        <div className="space-y-2">
+                          <textarea
+                            rows={3}
+                            autoFocus
+                            className="w-full min-h-20 rounded-xl border border-white/20 bg-black/30 p-2 text-sm text-white outline-none"
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              disabled={busy || !editValue.trim()}
+                              onClick={() => saveEdit(m.id)}
+                              className="rounded-lg bg-white/90 px-3 py-1 text-xs text-cyan-900"
+                            >
+                              ذخیره
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditing(null);
+                                setEditValue("");
+                              }}
+                              className="rounded-lg bg-white/15 px-3 py-1 text-xs"
+                            >
+                              انصراف
+                            </button>
                           </div>
-                        )}
-
-                        {editing === m.id ? (
-                          <div className="space-y-2 py-1">
-                            <textarea
-                              rows={3}
-                              autoFocus
-                              className="w-full min-h-20 rounded-xl border border-white/15 bg-black/30 p-2 text-sm text-white outline-none"
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                            />
-                            <div className="flex gap-2">
-                              <button
-                                disabled={busy || !editValue.trim()}
-                                onClick={() => saveEdit(m.id)}
-                                className="rounded-lg bg-cyan-500 px-3 py-1 text-xs font-semibold text-white"
-                              >
-                                ذخیره
-                              </button>
-                              <button
-                                onClick={() => {
-                                  setEditing(null);
-                                  setEditValue("");
-                                }}
-                                className="rounded-lg bg-white/10 px-3 py-1 text-xs"
-                              >
-                                انصراف
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                            <div className="mt-0.5 flex items-center justify-between gap-3">
-                              <div className="flex flex-wrap gap-2 text-[10px] opacity-0 transition group-hover:opacity-100">
+                        </div>
+                      ) : (
+                        <>
+                          <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                          <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-cyan-100/90">
+                            <button onClick={() => setReplyTo(m)}>پاسخ</button>
+                            {mine && (
+                              <>
                                 <button
-                                  type="button"
-                                  onClick={() => setReplyTo(m)}
-                                  className="text-cyan-200/90 hover:text-white"
+                                  onClick={() => {
+                                    setEditing(m.id);
+                                    setEditValue(m.body);
+                                  }}
                                 >
-                                  پاسخ
+                                  ویرایش
                                 </button>
-                                {mine && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditing(m.id);
-                                        setEditValue(m.body);
-                                      }}
-                                      className="text-slate-300 hover:text-white"
-                                    >
-                                      ویرایش
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => deleteMessage(m.id)}
-                                      className="text-red-300 hover:text-red-200"
-                                    >
-                                      حذف
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                              <time className="shrink-0 text-[10px] text-white/45">{formatTime(m.createdAt)}</time>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                                <button onClick={() => deleteMessage(m.id)} className="text-red-200">
+                                  حذف
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </>
+                      )}
+                      <time className="mt-1 block text-[10px] opacity-60">
+                        {new Date(m.createdAt).toLocaleString("fa-IR")}
+                      </time>
                     </div>
                   );
                 })}
                 <div ref={bottomRef} />
               </div>
-
-              {/* نوار ورودی شبیه تلگرام */}
-              <form onSubmit={send} className="border-t border-white/5 bg-[#17212b] p-2">
-                {error && <p className="mb-1 px-2 text-xs text-red-300">{error}</p>}
+              <form onSubmit={send} className="space-y-2 border-t border-white/10 p-3">
+                {error && <p className="text-xs text-red-300">{error}</p>}
                 {replyTo && (
-                  <div className="mb-2 flex items-start gap-2 rounded-xl border-r-2 border-cyan-400 bg-[#0e1621] px-3 py-2 text-xs">
-                    <div className="min-w-0 flex-1">
-                      <span className="font-semibold text-cyan-300">پاسخ به @{replyTo.username}</span>
-                      <p className="truncate text-slate-400">
-                        {replyTo.body.slice(0, 70)}
-                        {replyTo.body.length > 70 ? "…" : ""}
-                      </p>
+                  <div className="flex items-start justify-between gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
+                    <div>
+                      <span className="font-semibold">پاسخ به @{replyTo.username}: </span>
+                      {replyTo.body.slice(0, 60)}
+                      {replyTo.body.length > 60 ? "…" : ""}
                     </div>
-                    <button type="button" onClick={() => setReplyTo(null)} className="text-slate-400 hover:text-white">
+                    <button type="button" onClick={() => setReplyTo(null)} className="text-white">
                       ×
                     </button>
                   </div>
                 )}
                 <div className="flex items-end gap-2">
                   <textarea
-                    rows={1}
+                    rows={2}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        if (!busy && value.trim()) (e.currentTarget.form as HTMLFormElement | null)?.requestSubmit();
-                      }
-                    }}
-                    placeholder="پیام..."
-                    className="max-h-32 min-h-[42px] flex-1 resize-none rounded-2xl border-0 bg-[#0e1621] px-4 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-slate-500"
+                    placeholder="پیام خود را بنویسید..."
+                    className="inp min-h-[44px] flex-1 resize-none py-2 text-sm"
                     maxLength={2000}
                   />
-                  <button
-                    type="submit"
-                    disabled={busy || !value.trim()}
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cyan-600 text-white transition hover:bg-cyan-500 disabled:opacity-40"
-                    aria-label="ارسال"
-                    title="ارسال"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5 -rotate-90" fill="currentColor" aria-hidden>
-                      <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                    </svg>
+                  <button disabled={busy || !value.trim()} className="btn-primary shrink-0 px-4 py-2 text-sm disabled:opacity-50">
+                    ارسال
                   </button>
                 </div>
               </form>
@@ -390,18 +273,14 @@ export function PublicChatWidget() {
           )}
         </div>
       )}
-
-      {/* دکمه — کنار دکمه پشتیبانی */}
-      <div className="fixed bottom-5 left-[5.5rem] z-50">
-        <button
-          onClick={() => setOpen((o) => !o)}
-          className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-cyan-600 to-blue-600 text-2xl text-white shadow-lg shadow-cyan-900/40 transition hover:scale-105"
-          title="چت عمومی کاربران"
-          aria-label="چت عمومی کاربران"
-        >
-          {open ? "×" : "👥"}
-        </button>
-      </div>
-    </>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-cyan-600 to-blue-600 text-2xl text-white shadow-lg shadow-cyan-900/40 transition hover:scale-105"
+        title="چت عمومی کاربران"
+        aria-label="چت عمومی کاربران"
+      >
+        {open ? "×" : "👥"}
+      </button>
+    </div>
   );
 }
