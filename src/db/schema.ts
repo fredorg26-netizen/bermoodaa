@@ -119,6 +119,8 @@ export const supportMessages = pgTable("support_messages", {
   sender: varchar("sender", { length: 10 }).notNull(),
   name: text("name").notNull().default("کاربر سایت"),
   body: text("body").notNull(),
+  imageMime: varchar("image_mime", { length: 40 }).notNull().default(""),
+  imageData: text("image_data").notNull().default(""),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

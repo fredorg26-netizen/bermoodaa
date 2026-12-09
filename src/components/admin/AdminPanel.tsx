@@ -8,6 +8,7 @@ import { entities } from "@/lib/entities";
 import { EntityManager } from "./EntityManager";
 import { SettingsEditor } from "./SettingsEditor";
 import { SupportInbox } from "./SupportInbox";
+import { UsersManager } from "./UsersManager";
 
 type Tab = "home" | "settings" | string;
 
@@ -15,6 +16,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
   const [menu, setMenu] = useState(false);
+  const [supportTarget, setSupportTarget] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [unread, setUnread] = useState(initialUnread);
 
@@ -48,6 +50,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
     { key: "home", label: "داشبورد", icon: "🏠" },
     { key: "settings", label: "تنظیمات سایت", icon: "⚙️" },
     { key: "support", label: "چت پشتیبانی", icon: "💬" },
+    { key: "users", label: "کاربران ثبت‌نام‌شده", icon: "👥" },
     ...entities.map((e) => ({ key: e.key, label: e.label, icon: e.icon, badge: e.key === "messages" ? unread : undefined })),
   ];
 
@@ -57,6 +60,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
         <button
           key={it.key}
           onClick={() => {
+            if (it.key === "support") setSupportTarget("");
             setTab(it.key);
             setMenu(false);
           }}
@@ -144,7 +148,8 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
                 </div>
               )}
               {tab === "settings" && <SettingsEditor />}
-              {tab === "support" && <SupportInbox />}
+              {tab === "support" && <SupportInbox key={supportTarget} initialConversation={supportTarget} />}
+              {tab === "users" && <UsersManager onMessage={(id) => { setSupportTarget(id); setTab("support"); }} />}
               {current && <EntityManager key={current.key} cfg={current} onChanged={refreshCounts} />}
             </motion.div>
           </AnimatePresence>

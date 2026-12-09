@@ -44,7 +44,10 @@ async function init() {
     `CREATE TABLE IF NOT EXISTS messages (id serial PRIMARY KEY, name text NOT NULL, contact text NOT NULL DEFAULT '', service text NOT NULL DEFAULT '', message text NOT NULL DEFAULT '', read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
     `CREATE TABLE IF NOT EXISTS discounts (id serial PRIMARY KEY, code varchar(60) NOT NULL UNIQUE, percent integer NOT NULL DEFAULT 0, capacity integer NOT NULL DEFAULT 0, used integer NOT NULL DEFAULT 0, active boolean NOT NULL DEFAULT true, expires_at timestamp, created_at timestamp NOT NULL DEFAULT now())`,
     `ALTER TABLE discounts ADD COLUMN IF NOT EXISTS expires_at timestamp`,
-    `CREATE TABLE IF NOT EXISTS support_messages (id serial PRIMARY KEY, conversation_id varchar(80) NOT NULL, sender varchar(10) NOT NULL, name text NOT NULL DEFAULT 'کاربر سایت', body text NOT NULL, read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
+    `CREATE TABLE IF NOT EXISTS support_messages (id serial PRIMARY KEY, conversation_id varchar(80) NOT NULL, sender varchar(10) NOT NULL, name text NOT NULL DEFAULT 'کاربر سایت', body text NOT NULL, image_mime varchar(40) NOT NULL DEFAULT '', image_data text NOT NULL DEFAULT '', read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
+    `ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS image_mime varchar(40) NOT NULL DEFAULT ''`,
+    `ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS image_data text NOT NULL DEFAULT ''`,
+    `UPDATE support_messages sm SET conversation_id = 'u-' || u.id FROM users u WHERE sm.conversation_id NOT LIKE 'u-%' AND sm.conversation_id IN (SELECT s2.conversation_id FROM support_messages s2 WHERE s2.sender = 'user' AND s2.name = u.username)`,
     `CREATE INDEX IF NOT EXISTS support_messages_conversation_idx ON support_messages(conversation_id, id)`,
     `CREATE TABLE IF NOT EXISTS media (id serial PRIMARY KEY, name text NOT NULL DEFAULT '', mime text NOT NULL, data text NOT NULL, created_at timestamp NOT NULL DEFAULT now())`,
   ];

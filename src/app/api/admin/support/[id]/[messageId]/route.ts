@@ -13,7 +13,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const { id, messageId } = await ctx.params;
   const body = await req.json().catch(() => ({})) as { message?: string };
   const message = String(body.message ?? "").trim().slice(0, 3000);
-  if (!message) return NextResponse.json({ error: "متن پیام خالی است." }, { status: 400 });
+  const [row] = await db.select({ mime: supportMessages.imageMime }).from(supportMessages).where(and(eq(supportMessages.id, Number(messageId)), eq(supportMessages.conversationId, id))).limit(1);
+  if (!row) return NextResponse.json({ error: "پیام پیدا نشد." }, { status: 404 });
+  if (!message && !row.mime) return NextResponse.json({ error: "متن پیام خالی است." }, { status: 400 });
   const result = await db.update(supportMessages).set({ body: message }).where(and(eq(supportMessages.id, Number(messageId)), eq(supportMessages.conversationId, id))).returning({ id: supportMessages.id });
   if (!result.length) return NextResponse.json({ error: "پیام پیدا نشد." }, { status: 404 });
   return NextResponse.json({ ok: true });
