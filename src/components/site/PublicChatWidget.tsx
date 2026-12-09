@@ -138,9 +138,9 @@ export function PublicChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-5 left-[5.5rem] z-50">
+    <div className="fixed bottom-5 left-5 z-50 max-sm:left-1/2 max-sm:-translate-x-1/2 sm:left-[5.5rem] sm:translate-x-0">
       {open && (
-        <div className="mb-3 flex h-[min(76vh,620px)] w-[min(94vw,400px)] flex-col overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#0d0b1a] shadow-2xl shadow-black/50">
+        <div className="mb-3 flex h-[min(76vh,620px)] w-[min(calc(100vw-1rem),400px)] flex-col overflow-hidden rounded-3xl border border-cyan-400/30 bg-[#0d0b1a] shadow-2xl shadow-black/50">
           <div className="flex items-center justify-between bg-gradient-to-l from-cyan-700 to-blue-700 p-4">
             <div>
               <b className="text-white">چت عمومی کاربران</b>

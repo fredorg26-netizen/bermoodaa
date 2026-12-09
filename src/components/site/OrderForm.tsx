@@ -102,7 +102,15 @@ export function OrderForm({ plans }: { plans: Plan[] }) {
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          finalPrice:
+            finalAmount !== null
+              ? formatAmount(finalAmount)
+              : selectedPlan?.price
+                ? `قیمت پلن: ${selectedPlan.price} — مبلغ نهایی پس از بررسی اعلام می‌شود`
+                : "",
+        }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "ثبت سفارش ناموفق بود");

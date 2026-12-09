@@ -177,6 +177,7 @@ export const entities: EntityConfig[] = [
       { name: "contact", label: "راه ارتباطی", type: "text" },
       { name: "service", label: "سرویس درخواستی", type: "text" },
       { name: "message", label: "پیام", type: "textarea" },
+      { name: "finalPrice", label: "قیمت نهایی", type: "text" },
       { name: "read", label: "خوانده شده", type: "bool" },
     ],
   },

@@ -11,6 +11,7 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
   const [users, setUsers] = useState<UserLite[]>([]);
   const [active, setActive] = useState(initialConversation);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [blocked, setBlocked] = useState(false);
   const [reply, setReply] = useState("");
   const [image, setImage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +26,11 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
   }, []);
   const loadChat = useCallback(async (id: string) => {
     const r = await fetch(`/api/admin/support/${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (r.ok) setMessages(((await r.json()) as { messages: Msg[] }).messages || []);
+    if (r.ok) {
+      const d = (await r.json()) as { messages: Msg[]; blocked?: boolean };
+      setMessages(d.messages || []);
+      setBlocked(Boolean(d.blocked));
+    }
   }, []);
   useEffect(() => { fetch("/api/admin/users", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => setUsers(d?.users || [])).catch(() => {}); }, []);
   useEffect(() => {
@@ -40,6 +45,7 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
   const profile = users.find((u) => String(u.id) === uid);
   const title = profile?.username ?? conv?.name ?? "کاربر سایت";
   const messengerId = profile?.messengerId ?? conv?.messengerId ?? "";
+  const canBlock = Boolean(uid);
 
   async function pickImage(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; e.target.value = "";
@@ -76,6 +82,27 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
       await loadChat(active); await load();
     } catch (err) { setError(err instanceof Error ? err.message : "حذف انجام نشد"); } finally { setBusy(false); }
   }
+  async function toggleBlock() {
+    if (!active || !canBlock) return;
+    const next = !blocked;
+    const label = next ? "مسدود کردن این کاربر؟ دیگر نمی‌تواند به پشتیبانی پیام بفرستد." : "رفع مسدودیت این کاربر؟";
+    if (!window.confirm(label)) return;
+    setBusy(true); setError("");
+    try {
+      const r = await fetch(`/api/admin/support/${encodeURIComponent(active)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blocked: next }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "تغییر وضعیت مسدودیت انجام نشد");
+      setBlocked(Boolean(d.blocked));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تغییر وضعیت مسدودیت انجام نشد");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div>
@@ -84,7 +111,7 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
         <div className="glass max-h-[70vh] space-y-2 overflow-y-auto rounded-2xl p-3">
           {items.length === 0 && <p className="p-5 text-center text-slate-400">هنوز گفت‌وگویی ثبت نشده است.</p>}
           {items.map((c) => (
-            <button key={c.conversationId} onClick={() => { setActive(c.conversationId); setEditing(null); setMessages([]); }} className={`w-full rounded-xl p-3 text-right ${active === c.conversationId ? "bg-violet-600/30" : "bg-white/5 hover:bg-white/10"}`}>
+            <button key={c.conversationId} onClick={() => { setActive(c.conversationId); setEditing(null); setMessages([]); setBlocked(false); }} className={`w-full rounded-xl p-3 text-right ${active === c.conversationId ? "bg-violet-600/30" : "bg-white/5 hover:bg-white/10"}`}>
               <b className="block text-sm text-white">{c.name} {c.unread > 0 && <span className="mr-1 rounded-full bg-orange-500 px-2 py-0.5 text-[10px]">{c.unread} جدید</span>}</b>
               <span className="mt-1 block truncate text-xs text-slate-400">{c.lastMessage}</span>
               <span className="mt-1 block text-[10px] text-slate-500">{new Date(c.createdAt).toLocaleString("fa-IR")}</span>
@@ -97,11 +124,29 @@ export function SupportInbox({ initialConversation = "" }: { initialConversation
           ) : (
             <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <b className="text-white">{title}</b>
-                {messengerId && <span className="text-xs text-slate-400">آیدی: <span dir="ltr" className="text-slate-200">{messengerId}</span></span>}
+                <div>
+                  <b className="text-white">{title}</b>
+                  {blocked && <span className="mr-2 rounded-full bg-red-500/20 px-2 py-0.5 text-[11px] text-red-300">مسدود</span>}
+                  {messengerId && <span className="mt-1 block text-xs text-slate-400">آیدی: <span dir="ltr" className="text-slate-200">{messengerId}</span></span>}
+                </div>
+                {canBlock && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={toggleBlock}
+                    className={`rounded-xl px-3 py-2 text-xs font-semibold transition disabled:opacity-50 ${
+                      blocked
+                        ? "bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+                        : "bg-red-500/20 text-red-200 hover:bg-red-500/30"
+                    }`}
+                  >
+                    {blocked ? "رفع مسدودیت" : "مسدود کردن کاربر"}
+                  </button>
+                )}
               </div>
               <div className="max-h-[50vh] flex-1 space-y-3 overflow-y-auto pb-4">
                 {error && <p className="text-xs text-red-300">{error}</p>}
+                {blocked && <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">این کاربر مسدود است و نمی‌تواند پیام جدید به پشتیبانی ارسال کند.</p>}
                 {messages.length === 0 && <p className="py-8 text-center text-sm text-slate-400">هنوز پیامی نیست؛ اولین پیام را برای این کاربر بفرستید.</p>}
                 {messages.map((m) => (
                   <div key={m.id} className={`max-w-[90%] rounded-2xl p-3 text-sm leading-6 text-white ${m.sender === "admin" ? "mr-auto border border-white/15 bg-black" : "ml-auto bg-violet-600"}`}>

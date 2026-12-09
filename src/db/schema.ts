@@ -100,6 +100,7 @@ export const messages = pgTable("messages", {
   contact: text("contact").notNull().default(""),
   service: text("service").notNull().default(""),
   message: text("message").notNull().default(""),
+  finalPrice: text("final_price").notNull().default(""),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -143,5 +144,6 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   recoveryHash: text("recovery_hash").notNull().unique(),
   messengerId: text("messenger_id").notNull().default(""),
+  supportBlocked: boolean("support_blocked").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

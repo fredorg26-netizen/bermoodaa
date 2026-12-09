@@ -137,6 +137,7 @@ export function EntityManager({ cfg, onChanged }: { cfg: EntityConfig; onChanged
                     {isMsg && (
                       <div className="mt-1 space-y-0.5 text-xs text-slate-500">
                         <div>📞 {String(r.contact)} {r.service ? `• 🛒 ${String(r.service)}` : ""}</div>
+                        {r.finalPrice ? <div className="font-semibold text-emerald-300">💰 قیمت نهایی: {String(r.finalPrice)}</div> : null}
                         <div>🕐 {new Date(String(r.createdAt)).toLocaleString("fa-IR")}</div>
                       </div>
                     )}

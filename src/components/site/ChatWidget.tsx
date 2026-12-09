@@ -17,6 +17,7 @@ export function ChatWidget() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [blocked, setBlocked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +34,11 @@ export function ChatWidget() {
     if (!loggedIn) return;
     try {
       const r = await fetch("/api/support", { cache: "no-store", credentials: "same-origin" });
-      if (r.ok) { const j = await r.json(); setMessages(j.messages || []); }
+      if (r.ok) {
+        const j = await r.json();
+        setMessages(j.messages || []);
+        setBlocked(Boolean(j.blocked));
+      }
       else if (r.status === 401) setLoggedIn(false);
       else setError("دریافت پیام‌ها ناموفق بود؛ دوباره تلاش کنید.");
     } catch { setError("ارتباط با پشتیبانی برقرار نشد."); }
@@ -139,6 +144,11 @@ export function ChatWidget() {
               </div>
               <form onSubmit={send} className="space-y-2 border-t border-white/10 p-3">
                 {error && <p className="text-xs text-red-300">{error}</p>}
+                {blocked && (
+                  <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs leading-6 text-red-200">
+                    حساب شما برای ارسال پیام به پشتیبانی مسدود شده است. همچنان می‌توانید پیام‌های قبلی را ببینید.
+                  </p>
+                )}
                 {image && (
                   <div className="relative inline-block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,9 +158,9 @@ export function ChatWidget() {
                 )}
                 <div className="flex items-end gap-2">
                   <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={pickImage} />
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="ارسال عکس" title="ارسال عکس" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-xl hover:bg-white/10">📎</button>
-                  <textarea rows={5} wrap="soft" className="inp min-h-36 min-w-0 flex-1 resize-y whitespace-pre-wrap break-words text-sm leading-7" placeholder="پیام خود را اینجا بنویسید..." value={value} onChange={(e) => setValue(e.target.value)} />
-                  <button disabled={busy || (!value.trim() && !image)} className="btn-primary h-11 shrink-0 px-4">ارسال</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy || blocked} aria-label="ارسال عکس" title="ارسال عکس" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-xl hover:bg-white/10 disabled:opacity-50">📎</button>
+                  <textarea rows={5} wrap="soft" disabled={blocked} className="inp min-h-36 min-w-0 flex-1 resize-y whitespace-pre-wrap break-words text-sm leading-7 disabled:opacity-60" placeholder={blocked ? "ارسال پیام غیرفعال است" : "پیام خود را اینجا بنویسید..."} value={value} onChange={(e) => setValue(e.target.value)} />
+                  <button disabled={busy || blocked || (!value.trim() && !image)} className="btn-primary h-11 shrink-0 px-4 disabled:opacity-50">ارسال</button>
                 </div>
               </form>
             </>

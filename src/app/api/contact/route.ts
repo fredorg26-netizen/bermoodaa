@@ -29,6 +29,7 @@ export async function POST(req: Request) {
   const service = String(body.service ?? "").trim().slice(0, 150);
   const message = String(body.message ?? "").trim().slice(0, 3000);
   const discountCode = String(body.discountCode ?? "").trim().toUpperCase().slice(0, 60);
+  const finalPrice = String(body.finalPrice ?? "").trim().slice(0, 120);
   if (!service) return NextResponse.json({ error: "لطفاً پلن یا خدمت موردنظر را انتخاب کنید" }, { status: 400 });
   if (!message) return NextResponse.json({ error: "توضیحات سفارش الزامی است" }, { status: 400 });
   if (discountCode) {
@@ -39,6 +40,12 @@ export async function POST(req: Request) {
       .returning({ id: discounts.id });
     if (!redeemed.length) return NextResponse.json({ error: DISCOUNT_EXHAUSTED }, { status: 400 });
   }
-  await db.insert(messages).values({ name, contact, service, message: discountCode ? `${message} | کد تخفیف: ${discountCode}` : message });
+  await db.insert(messages).values({
+    name,
+    contact,
+    service,
+    message: discountCode ? `${message} | کد تخفیف: ${discountCode}` : message,
+    finalPrice,
+  });
   return NextResponse.json({ ok: true });
 }
