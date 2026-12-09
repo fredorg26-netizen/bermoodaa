@@ -131,7 +131,7 @@ export function EntityManager({ cfg, onChanged }: { cfg: EntityConfig; onChanged
                     )}
                     {cfg.key === "discounts" && (
                       <div className="mt-1 text-xs text-slate-500">
-                        ظرفیت: {Number(r.capacity) === 0 ? "نامحدود" : Number(r.capacity).toLocaleString("fa-IR")} · استفاده‌شده: {Number(r.used ?? 0).toLocaleString("fa-IR")} · {r.active ? "فعال" : "غیرفعال"}
+                        ظرفیت: {Number(r.capacity) === 0 ? "نامحدود" : Number(r.capacity).toLocaleString("fa-IR")} · استفاده‌شده: {Number(r.used ?? 0).toLocaleString("fa-IR")} · {r.active ? "فعال" : "غیرفعال"} · انقضا: {r.expiresAt ? new Date(String(r.expiresAt)).toLocaleString("fa-IR") : "بدون انقضا"}{r.expiresAt && new Date(String(r.expiresAt)) <= new Date() ? " (منقضی‌شده)" : ""}
                       </div>
                     )}
                     {isMsg && (

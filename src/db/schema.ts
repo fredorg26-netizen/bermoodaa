@@ -109,6 +109,7 @@ export const discounts = pgTable("discounts", {
   capacity: integer("capacity").notNull().default(0),
   used: integer("used").notNull().default(0),
   active: boolean("active").notNull().default(true),
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

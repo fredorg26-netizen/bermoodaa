@@ -4,6 +4,7 @@ import { discounts, messages } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { ensureReady } from "@/lib/server-db";
 import { currentUser } from "@/lib/user-auth";
+import { findDiscount, DISCOUNT_EXHAUSTED } from "@/lib/discount";
 
 export const dynamic = "force-dynamic";
 
@@ -31,14 +32,12 @@ export async function POST(req: Request) {
   if (!service) return NextResponse.json({ error: "لطفاً پلن یا خدمت موردنظر را انتخاب کنید" }, { status: 400 });
   if (!message) return NextResponse.json({ error: "توضیحات سفارش الزامی است" }, { status: 400 });
   if (discountCode) {
-    const [discount] = await db.select().from(discounts).where(and(eq(discounts.code, discountCode), eq(discounts.active, true))).limit(1);
-    if (!discount || (discount.capacity > 0 && discount.used >= discount.capacity)) {
-      return NextResponse.json({ error: "کد تخفیف معتبر نیست یا ظرفیت آن تکمیل شده است" }, { status: 400 });
-    }
+    const found = await findDiscount(discountCode);
+    if ("error" in found) return NextResponse.json({ error: found.error }, { status: 400 });
     const redeemed = await db.update(discounts).set({ used: sql<number>`${discounts.used} + 1` })
-      .where(and(eq(discounts.id, discount.id), eq(discounts.active, true), sql`(${discounts.capacity} = 0 OR ${discounts.used} < ${discounts.capacity})`))
+      .where(and(eq(discounts.id, found.discount.id), eq(discounts.active, true), sql`(${discounts.expiresAt} IS NULL OR ${discounts.expiresAt} > now())`, sql`(${discounts.capacity} = 0 OR ${discounts.used} < ${discounts.capacity})`))
       .returning({ id: discounts.id });
-    if (!redeemed.length) return NextResponse.json({ error: "ظرفیت این کد تخفیف تکمیل شده است" }, { status: 400 });
+    if (!redeemed.length) return NextResponse.json({ error: DISCOUNT_EXHAUSTED }, { status: 400 });
   }
   await db.insert(messages).values({ name, contact, service, message: discountCode ? `${message} | کد تخفیف: ${discountCode}` : message });
   return NextResponse.json({ ok: true });

@@ -97,9 +97,27 @@ function Announcement({ text }: { text: string }) {
   );
 }
 
+type NavUser = { id: number; username: string };
+
+function UserBadge({ user, full }: { user: NavUser | null; full?: boolean }) {
+  if (!user) return <a href="/account" className={full ? "btn-primary mt-2 px-5 py-3 text-center" : "btn-primary px-5 py-2 text-sm"}>ورود / ثبت‌نام</a>;
+  return (
+    <a href="/account" title="پروفایل کاربری" className={`flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 py-1 pl-4 pr-1 text-sm text-white transition hover:bg-violet-500/20 ${full ? "mt-2 justify-center py-2" : ""}`}>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 text-sm font-bold">{user.username.trim().charAt(0).toUpperCase()}</span>
+      <span className="max-w-[120px] truncate font-semibold">{user.username}</span>
+    </a>
+  );
+}
+
 function Navbar({ s }: { s: Record<string, string> }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<NavUser | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (active) setUser(d?.user ?? null); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -141,7 +159,7 @@ function Navbar({ s }: { s: Record<string, string> }) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <a href="/account" className="btn-primary px-5 py-2 text-sm">ورود / ثبت‌نام</a>
+          <UserBadge user={user} />
           <a href={safeHref(s.channelUrl)} target="_blank" rel="noopener noreferrer" className="btn-primary hidden px-5 py-2 text-sm sm:inline-block">
             ورود به کانال
           </a>
@@ -168,7 +186,7 @@ function Navbar({ s }: { s: Record<string, string> }) {
                   {t}
                 </a>
               ))}
-              <a href="/account" className="btn-primary mt-2 px-5 py-3 text-center">ورود / ثبت‌نام</a>
+              <UserBadge user={user} full />
               <a href={safeHref(s.channelUrl)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-2 px-5 py-3 text-center">
                 ورود به کانال
               </a>

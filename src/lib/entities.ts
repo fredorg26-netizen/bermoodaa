@@ -1,6 +1,6 @@
 // Shared (client + server safe) description of everything the admin can manage.
 
-export type FieldType = "text" | "textarea" | "number" | "bool" | "image" | "select";
+export type FieldType = "text" | "textarea" | "number" | "bool" | "image" | "select" | "datetime";
 
 export interface Field {
   name: string;
@@ -159,6 +159,7 @@ export const entities: EntityConfig[] = [
       { name: "code", label: "کد تخفیف", type: "text", required: true, placeholder: "WELCOME20" },
       { name: "percent", label: "درصد تخفیف", type: "number", required: true },
       { name: "capacity", label: "ظرفیت کل (۰ = نامحدود)", type: "number", required: true },
+      { name: "expiresAt", label: "زمان باطل شدن کد", type: "datetime", hint: "خالی = بدون تاریخ انقضا" },
       { name: "active", label: "فعال", type: "bool" },
     ],
   },

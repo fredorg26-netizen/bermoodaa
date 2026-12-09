@@ -3,6 +3,14 @@
 import type { Field } from "@/lib/entities";
 import { ImageField } from "./ImageField";
 
+function toLocalInput(v: unknown) {
+  if (!v) return "";
+  const d = new Date(String(v));
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown) => void }) {
   const str = value === undefined || value === null ? "" : String(value);
   return (
@@ -21,6 +29,12 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
             </option>
           ))}
         </select>
+      )}
+      {field.type === "datetime" && (
+        <div className="flex gap-2">
+          <input className="inp min-w-0 flex-1" type="datetime-local" dir="ltr" value={toLocalInput(value)} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : "")} />
+          {str && <button type="button" onClick={() => onChange("")} className="btn-ghost px-3 text-xs">حذف</button>}
+        </div>
       )}
       {field.type === "image" && <ImageField value={str} onChange={onChange} />}
       {field.type === "bool" && (
