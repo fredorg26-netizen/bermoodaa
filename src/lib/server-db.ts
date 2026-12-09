@@ -13,6 +13,7 @@ import {
   discounts,
 } from "@/db/schema";
 import { defaultSettings } from "./entities";
+import { PLAN_FEATURES, splitFeatures } from "./plan-features";
 
 export const tableMap = {
   plans,
@@ -30,6 +31,17 @@ export type EntityKey = keyof typeof tableMap;
 
 const g = globalThis as typeof globalThis & { __bermoodaReady?: Promise<void> };
 
+async function upgradePlanFeatures() {
+  const rows = await db.select({ id: plans.id, title: plans.title, features: plans.features }).from(plans);
+  for (const r of rows) {
+    const full = PLAN_FEATURES[r.title];
+    // Only touch plans that still have the short default list; never overwrite longer lists edited by the admin.
+    if (full && splitFeatures(r.features).length < 5) {
+      await db.update(plans).set({ features: full.join("\n") }).where(eq(plans.id, r.id));
+    }
+  }
+}
+
 async function init() {
   const stmts = [
     `CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, username varchar(60) NOT NULL UNIQUE, password_hash text NOT NULL, recovery_hash text NOT NULL UNIQUE, messenger_id text NOT NULL DEFAULT '', created_at timestamp NOT NULL DEFAULT now())`,
@@ -37,6 +49,8 @@ async function init() {
     `CREATE TABLE IF NOT EXISTS services (id serial PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', icon text NOT NULL DEFAULT '✨', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS plans (id serial PRIMARY KEY, title text NOT NULL, price text NOT NULL DEFAULT '', icon text NOT NULL DEFAULT '🟢', category text NOT NULL DEFAULT 'site', features text NOT NULL DEFAULT '', note text NOT NULL DEFAULT '', highlight boolean NOT NULL DEFAULT false, sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS projects (id serial PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', image_url text NOT NULL DEFAULT '', link text NOT NULL DEFAULT '', category text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS file_url text NOT NULL DEFAULT ''`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS file_label text NOT NULL DEFAULT ''`,
     `CREATE TABLE IF NOT EXISTS faqs (id serial PRIMARY KEY, question text NOT NULL, answer text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS sections (id serial PRIMARY KEY, title text NOT NULL, body text NOT NULL DEFAULT '', image_url text NOT NULL DEFAULT '', button_text text NOT NULL DEFAULT '', button_url text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
     `CREATE TABLE IF NOT EXISTS stats (id serial PRIMARY KEY, label text NOT NULL, value integer NOT NULL DEFAULT 0, suffix text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0, visible boolean NOT NULL DEFAULT true)`,
@@ -66,14 +80,15 @@ async function init() {
     const existingPlans = await db.select({ title: plans.title }).from(plans);
     const titles = new Set(existingPlans.map(p => p.title));
     const appTiers = [
-      { title: "برنامه ساده و مبتدی", price: "۳,۰۰۰,۰۰۰ تومان", icon: "🟢", category: "app", features: "ساخت برنامه اندروید ساده\\nخروجی APK آماده نصب", note: "۵۰٪ تخفیف برای ۲ نفر اول (ظرفیت باقیمانده ۱/۱)", sortOrder: 5 },
-      { title: "برنامه معمولی", price: "۶,۰۰۰,۰۰۰ تومان", icon: "🔵", category: "app", features: "طراحی و امکانات معمولی\\nخروجی APK آماده نصب", sortOrder: 6 },
-      { title: "برنامه پیشرفته", price: "۹,۰۰۰,۰۰۰ تومان", icon: "🟣", category: "app", features: "امکانات پیشرفته و طراحی اختصاصی\\nاتصال به سرویس‌ها", sortOrder: 7 },
-      { title: "برنامه حرفه‌ای", price: "۱۱,۰۰۰,۰۰۰ تومان", icon: "👑", category: "app", features: "توسعه حرفه‌ای و اختصاصی\\nامکانات کامل و پشتیبانی", sortOrder: 8 },
+      { title: "برنامه ساده و مبتدی", price: "۳,۰۰۰,۰۰۰ تومان", icon: "🟢", category: "app", features: "ساخت برنامه اندروید ساده\nخروجی APK آماده نصب", note: "۵۰٪ تخفیف برای ۲ نفر اول (ظرفیت باقیمانده ۱/۱)", sortOrder: 5 },
+      { title: "برنامه معمولی", price: "۶,۰۰۰,۰۰۰ تومان", icon: "🔵", category: "app", features: "طراحی و امکانات معمولی\nخروجی APK آماده نصب", sortOrder: 6 },
+      { title: "برنامه پیشرفته", price: "۹,۰۰۰,۰۰۰ تومان", icon: "🟣", category: "app", features: "امکانات پیشرفته و طراحی اختصاصی\nاتصال به سرویس‌ها", sortOrder: 7 },
+      { title: "برنامه حرفه‌ای", price: "۱۱,۰۰۰,۰۰۰ تومان", icon: "👑", category: "app", features: "توسعه حرفه‌ای و اختصاصی\nامکانات کامل و پشتیبانی", sortOrder: 8 },
     ];
     for (const tier of appTiers) if (!titles.has(tier.title)) await db.insert(plans).values(tier);
     const bale = await db.select({ id: links.id }).from(links).where(eq(links.url, "https://ble.ir/BermudaWebsiteDevelopment")).limit(1);
     if (!bale.length) await db.insert(links).values({ title: "کانال بله", url: "https://ble.ir/BermudaWebsiteDevelopment", icon: "💬", sortOrder: 2 });
+    await upgradePlanFeatures();
     return;
   }
 
@@ -118,6 +133,7 @@ async function init() {
     { title: "کانال ایتا", url: "https://eitaa.com/sakhtsaytbrmoda", icon: "📢", sortOrder: 1 },
     { title: "کانال بله", url: "https://ble.ir/BermudaWebsiteDevelopment", icon: "💬", sortOrder: 2 },
   ]);
+  await upgradePlanFeatures();
 }
 
 export function ensureReady(): Promise<void> {

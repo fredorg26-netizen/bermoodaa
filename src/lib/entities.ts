@@ -1,6 +1,6 @@
 // Shared (client + server safe) description of everything the admin can manage.
 
-export type FieldType = "text" | "textarea" | "number" | "bool" | "image" | "select" | "datetime";
+export type FieldType = "text" | "textarea" | "number" | "bool" | "image" | "file" | "select" | "datetime";
 
 export interface Field {
   name: string;
@@ -82,6 +82,8 @@ export const entities: EntityConfig[] = [
       { name: "description", label: "توضیحات", type: "textarea" },
       { name: "imageUrl", label: "تصویر", type: "image" },
       { name: "link", label: "لینک پروژه", type: "text", placeholder: "https://..." },
+      { name: "fileUrl", label: "فایل پروژه (اختیاری)", type: "file", hint: "PDF، ZIP، APK، Word، Excel، ویدیو و ... تا ۱۵ مگابایت؛ کاربر می‌تواند از روی سایت دانلودش کند" },
+      { name: "fileLabel", label: "متن دکمه دانلود فایل", type: "text", placeholder: "دانلود فایل" },
       { name: "category", label: "دسته (مثلاً رستوران)", type: "text" },
       order,
       visible,

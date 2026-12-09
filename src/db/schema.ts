@@ -41,6 +41,8 @@ export const projects = pgTable("projects", {
   description: text("description").notNull().default(""),
   imageUrl: text("image_url").notNull().default(""),
   link: text("link").notNull().default(""),
+  fileUrl: text("file_url").notNull().default(""),
+  fileLabel: text("file_label").notNull().default(""),
   category: text("category").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
   visible: boolean("visible").notNull().default(true),

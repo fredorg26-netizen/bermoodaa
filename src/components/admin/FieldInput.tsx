@@ -2,6 +2,7 @@
 
 import type { Field } from "@/lib/entities";
 import { ImageField } from "./ImageField";
+import { FileField } from "./FileField";
 
 function toLocalInput(v: unknown) {
   if (!v) return "";
@@ -37,6 +38,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
         </div>
       )}
       {field.type === "image" && <ImageField value={str} onChange={onChange} />}
+      {field.type === "file" && <FileField value={str} onChange={onChange} />}
       {field.type === "bool" && (
         <button
           type="button"

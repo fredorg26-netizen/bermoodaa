@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Plan = { id: number; title: string; price: string; icon: string; category: string };
 type Kind = "site" | "app";
@@ -9,6 +9,7 @@ const KINDS: { key: Kind; icon: string; label: string }[] = [
 ];
 type User = { id: number; username: string; messengerId: string };
 type DiscountResult = { valid: boolean; percent?: number; error?: string };
+const SELECTED_KEY = "bermooda-selected-plan";
 
 function parsePrice(value: string): number | null {
   const normalized = value
@@ -33,6 +34,26 @@ export function OrderForm({ plans }: { plans: Plan[] }) {
   const [status,setStatus]=useState(""); const [busy,setBusy]=useState(false);
   useEffect(()=>{fetch("/api/auth/me",{cache:"no-store"}).then(r=>r.json()).then(d=>setUser(d.user||null)).catch(()=>{}).finally(()=>setChecking(false));},[]);
 
+  // A click on "سفارش این پلن" in the price list pre-selects that plan here (kept across the login redirect).
+  const applyPlan = useCallback((p: Plan) => {
+    setKind(p.category === "app" ? "app" : "site");
+    setForm((f) => ({ ...f, service: p.title }));
+    setDiscount(null);
+    setStatus("");
+  }, []);
+  useEffect(() => {
+    let stored: string | null = null;
+    try { stored = sessionStorage.getItem(SELECTED_KEY); } catch { /* storage unavailable */ }
+    const initial = stored ? plans.find((p) => p.id === Number(stored)) : undefined;
+    const timer = initial ? window.setTimeout(() => applyPlan(initial), 0) : undefined;
+    const onSelect = (e: Event) => {
+      const p = plans.find((x) => x.id === (e as CustomEvent<number>).detail);
+      if (p) applyPlan(p);
+    };
+    window.addEventListener("select-plan", onSelect);
+    return () => { window.removeEventListener("select-plan", onSelect); if (timer) window.clearTimeout(timer); };
+  }, [plans, applyPlan]);
+
   const kindPlans = useMemo(() => kind ? plans.filter(p => p.category === kind || p.category === "other") : [], [plans, kind]);
   const selectedPlan = useMemo(() => plans.find(p => p.title === form.service) ?? null, [plans, form.service]);
   const baseAmount = selectedPlan ? parsePrice(selectedPlan.price) : null;
@@ -55,13 +76,14 @@ export function OrderForm({ plans }: { plans: Plan[] }) {
       const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"ثبت سفارش ناموفق بود");
       setStatus("سفارش شما با موفقیت ثبت شد ✅");
+      try { sessionStorage.removeItem(SELECTED_KEY); } catch { /* ignore */ }
       setForm({service:"",message:"",discountCode:""});setDiscount(null);setKind("");
     }catch(e){setStatus(e instanceof Error?e.message:"خطا در ثبت سفارش");}
     finally{setBusy(false);}
   }
 
   return <section id="order" className="px-5 py-20"><div className="mx-auto max-w-3xl"><div className="mb-10 text-center"><span className="text-sm text-violet-300">ثبت سفارش اختصاصی</span><h2 className="mt-3 text-3xl font-black text-white">فرم ثبت سفارش</h2><p className="mt-3 text-slate-400">برای ثبت سفارش ابتدا وارد حساب کاربری شوید.</p></div>
-    {checking?<div className="glass rounded-3xl p-8 text-center text-slate-300">در حال بررسی حساب کاربری...</div>:!user?<div className="glass rounded-3xl p-8 text-center"><p className="mb-5 text-slate-200">برای ثبت سفارش باید وارد حساب کاربری شوید یا ثبت‌نام کنید.</p><a href="/account" className="btn-primary inline-block px-8 py-3">ورود / ثبت‌نام</a></div>:<><div className="mb-4 flex items-center justify-between rounded-2xl border border-green-400/20 bg-green-500/10 p-4"><div><p className="text-xs text-green-300">وارد شده‌اید</p><b className="text-white">{user.username}</b></div><button onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});setUser(null);}} className="text-sm text-slate-300 underline">خروج</button></div>
+    {checking?<div className="glass rounded-3xl p-8 text-center text-slate-300">در حال بررسی حساب کاربری...</div>:!user?<div className="glass rounded-3xl p-8 text-center">{selectedPlan&&<p className="mb-4 rounded-xl border border-violet-400/30 bg-violet-500/10 p-3 text-sm text-violet-100">پلن انتخاب‌شده: <b>{selectedPlan.icon} {selectedPlan.title}</b> — {selectedPlan.price}</p>}<p className="mb-5 text-slate-200">برای ثبت سفارش باید وارد حساب کاربری شوید یا ثبت‌نام کنید.</p><a href="/account" className="btn-primary inline-block px-8 py-3">ورود / ثبت‌نام</a></div>:<><div className="mb-4 flex items-center justify-between rounded-2xl border border-green-400/20 bg-green-500/10 p-4"><div><p className="text-xs text-green-300">وارد شده‌اید</p><b className="text-white">{user.username}</b></div><button onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});setUser(null);}} className="text-sm text-slate-300 underline">خروج</button></div>
     <form onSubmit={submit} className="glass space-y-4 rounded-3xl p-6 md:p-8">
       <div>
         <p className="mb-2 text-sm text-slate-300">نوع سفارش <span className="text-red-300">*</span></p>
