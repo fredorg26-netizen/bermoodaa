@@ -10,6 +10,7 @@ import { SettingsEditor } from "./SettingsEditor";
 import { SupportInbox } from "./SupportInbox";
 import { UsersManager } from "./UsersManager";
 import { PublicChatManager } from "./PublicChatManager";
+import { OwnerPanel } from "./OwnerPanel";
 
 type Tab = "home" | "settings" | string;
 
@@ -53,6 +54,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
     { key: "support", label: "چت پشتیبانی", icon: "💬" },
     { key: "public-chat", label: "چت عمومی", icon: "👥" },
     { key: "users", label: "کاربران ثبت‌نام‌شده", icon: "👤" },
+    { key: "owner", label: "پنل مالک", icon: "👑" },
     ...entities.map((e) => ({ key: e.key, label: e.label, icon: e.icon, badge: e.key === "messages" ? unread : undefined })),
   ];
 
@@ -153,6 +155,7 @@ export function AdminPanel({ initialUnread }: { initialUnread: number }) {
               {tab === "support" && <SupportInbox key={supportTarget} initialConversation={supportTarget} />}
               {tab === "public-chat" && <PublicChatManager />}
               {tab === "users" && <UsersManager onMessage={(id) => { setSupportTarget(id); setTab("support"); }} />}
+              {tab === "owner" && <OwnerPanel />}
               {current && <EntityManager key={current.key} cfg={current} onChanged={refreshCounts} />}
             </motion.div>
           </AnimatePresence>

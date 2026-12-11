@@ -12,7 +12,7 @@ export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   await ensureReady();
   const [rows, unread] = await Promise.all([
-    db.select({ id: users.id, username: users.username, messengerId: users.messengerId, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)),
+    db.select({ id: users.id, username: users.username, messengerId: users.messengerId, role: users.role, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)),
     db.select({ conv: supportMessages.conversationId, c: sql<number>`count(*)::int` }).from(supportMessages).where(and(eq(supportMessages.sender, "user"), eq(supportMessages.read, false))).groupBy(supportMessages.conversationId),
   ]);
   const map = new Map(unread.map((u) => [u.conv, u.c]));

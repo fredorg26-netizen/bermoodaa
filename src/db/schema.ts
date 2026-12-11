@@ -145,5 +145,6 @@ export const users = pgTable("users", {
   recoveryHash: text("recovery_hash").notNull().unique(),
   messengerId: text("messenger_id").notNull().default(""),
   supportBlocked: boolean("support_blocked").notNull().default(false),
+  role: varchar("role", { length: 20 }).notNull().default("user"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

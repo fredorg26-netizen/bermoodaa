@@ -26,7 +26,14 @@ export function PublicChatWidget() {
   const [editing, setEditing] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [lastSeen, setLastSeen] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const READ_KEY = "bermooda_public_chat_last_seen_id";
+
+  useEffect(() => {
+    const n = Number(localStorage.getItem(READ_KEY) || 0);
+    setLastSeen(Number.isFinite(n) ? n : 0);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -64,16 +71,29 @@ export function PublicChatWidget() {
     }
   }, [loggedIn]);
 
+  // poll even when closed so badge updates
   useEffect(() => {
-    if (!loggedIn || !open) return;
+    if (!loggedIn) return;
     load();
-    const t = setInterval(load, 4000);
+    const t = setInterval(load, open ? 4000 : 8000);
     return () => clearInterval(t);
   }, [load, loggedIn, open]);
 
   useEffect(() => {
     if (open) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [open, messages.length]);
+
+  useEffect(() => {
+    if (!open || !messages.length) return;
+    const newest = messages.reduce((n, m) => Math.max(n, m.id), lastSeen);
+    if (newest > lastSeen) {
+      setLastSeen(newest);
+      localStorage.setItem(READ_KEY, String(newest));
+    }
+  }, [open, messages, lastSeen]);
+
+  const myId = me?.id;
+  const unread = messages.filter((m) => m.id > lastSeen && (!myId || m.userId !== myId)).length;
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -275,11 +295,16 @@ export function PublicChatWidget() {
       )}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-cyan-600 to-blue-600 text-2xl text-white shadow-lg shadow-cyan-900/40 transition hover:scale-105"
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-cyan-600 to-blue-600 text-2xl text-white shadow-lg shadow-cyan-900/40 transition hover:scale-105"
         title="چت عمومی کاربران"
         aria-label="چت عمومی کاربران"
       >
         {open ? "×" : "👥"}
+        {!open && unread > 0 && (
+          <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full border-2 border-[#07060f] bg-red-600 px-1 text-xs font-bold text-white">
+            {unread > 99 ? "۹۹+" : unread.toLocaleString("fa-IR")}
+          </span>
+        )}
       </button>
     </div>
   );

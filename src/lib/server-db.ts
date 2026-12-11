@@ -44,6 +44,7 @@ async function init() {
     `CREATE TABLE IF NOT EXISTS messages (id serial PRIMARY KEY, name text NOT NULL, contact text NOT NULL DEFAULT '', service text NOT NULL DEFAULT '', message text NOT NULL DEFAULT '', final_price text NOT NULL DEFAULT '', read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
     `ALTER TABLE messages ADD COLUMN IF NOT EXISTS final_price text NOT NULL DEFAULT ''`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS support_blocked boolean NOT NULL DEFAULT false`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS role varchar(20) NOT NULL DEFAULT 'user'`,
     `CREATE TABLE IF NOT EXISTS discounts (id serial PRIMARY KEY, code varchar(60) NOT NULL UNIQUE, percent integer NOT NULL DEFAULT 0, capacity integer NOT NULL DEFAULT 0, used integer NOT NULL DEFAULT 0, active boolean NOT NULL DEFAULT true, expires_at timestamp, created_at timestamp NOT NULL DEFAULT now())`,
     `ALTER TABLE discounts ADD COLUMN IF NOT EXISTS expires_at timestamp`,
     `CREATE TABLE IF NOT EXISTS support_messages (id serial PRIMARY KEY, conversation_id varchar(80) NOT NULL, sender varchar(10) NOT NULL, name text NOT NULL DEFAULT 'کاربر سایت', body text NOT NULL, image_mime varchar(40) NOT NULL DEFAULT '', image_data text NOT NULL DEFAULT '', read boolean NOT NULL DEFAULT false, created_at timestamp NOT NULL DEFAULT now())`,
